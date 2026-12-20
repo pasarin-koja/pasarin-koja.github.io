@@ -41,3 +41,15 @@ im.style.cssText='width:100%;height:42vh;object-fit:cover;object-position:top;di
 let t=[...document.querySelectorAll('h1,h2,p,div')].find(e=>e.children.length==0&&e.textContent.toLowerCase().includes('mau pesan'));
 if(t){t.style.cssText='margin:-52px 12px 10px;position:relative;background:rgba(255,255,255,.92);padding:10px;border-radius:14px;text-align:center'}
 </script>
+<script>
+let g=document.querySelector('img'),w=document.createElement('div');
+w.style.cssText='position:relative;width:min(94vw,430px);margin:0 auto';
+g.parentNode.insertBefore(w,g);w.appendChild(g);
+g.style.cssText='width:100%;height:340px;object-fit:cover;object-position:center 18%;display:block;margin:0 auto;border-radius:18px';
+let l=document.createElement('div');
+l.textContent='Mau titip apa hari ini, Bu? 😊';
+l.style.cssText='position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.94);padding:11px;border-radius:13px;text-align:center;font-weight:700';
+w.appendChild(l);
+let t=[...document.querySelectorAll('p,h2,div')].find(e=>e.children.length==0&&e.textContent.includes('Mau titip'));
+if(t)t.style.display='none';
+</script>
