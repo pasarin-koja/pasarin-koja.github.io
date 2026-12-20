@@ -73,3 +73,14 @@ if(row)li.textContent=li.textContent.replace(/Rp[\d.]+/,'Rp'+Number(row[1]).toLo
 });
 });
 </script>
+<script>
+fetch('https://docs.google.com/spreadsheets/d/1wJd94QPSKpJEQGsFWw3wUPJvUVyKkNb2rWpPZiORA10/gviz/tq?tqx=out:csv&headers=0&t='+Date.now())
+.then(r=>r.text()).then(s=>{
+let rows=s.trim().split(String.fromCharCode(10)).map(x=>x.split(',').map(y=>y.replace(/"/g,'')));
+document.querySelectorAll('#daftar .baris').forEach(li=>{
+let nama=li.textContent.split('Rp')[0].trim().toLowerCase();
+let row=rows.find(r=>{let n=r[0].toLowerCase();return nama.startsWith(n.split(' ')[0])&&(!nama.startsWith('bawang')||nama.split(' ')[1]==n.split(' ')[1])});
+if(row)li.querySelector('.harga').textContent='Rp'+Number(row[1].replace(/\D/g,'')).toLocaleString('id-ID');
+});
+});
+</script>
