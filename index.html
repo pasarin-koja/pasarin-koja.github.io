@@ -35,3 +35,9 @@ function harga(){let h=document.getElementById("daftar");h.style.display=h.style
 function lokasi(){navigator.geolocation.getCurrentPosition(p=>{linkLokasi="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;document.getElementById("lok").innerText="✅ Lokasi siap dikirim"},()=>{document.getElementById("lok").innerText="❌ Lokasi tidak diizinkan"})}
 function kirim(){let isi=document.getElementById("catatan").value;window.open("https://wa.me/6282321238801?text="+encodeURIComponent("Halo, saya mau titip "+layanan+":\n"+isi+"\n\nLokasi saya: "+linkLokasi))}
 </script></body></html>
+<script>
+let im=document.querySelector('img');
+im.style.cssText='width:100%;height:42vh;object-fit:cover;object-position:top;display:block';
+let t=[...document.querySelectorAll('h1,h2,p,div')].find(e=>e.children.length==0&&e.textContent.toLowerCase().includes('mau pesan'));
+if(t){t.style.cssText='margin:-52px 12px 10px;position:relative;background:rgba(255,255,255,.92);padding:10px;border-radius:14px;text-align:center'}
+</script>
