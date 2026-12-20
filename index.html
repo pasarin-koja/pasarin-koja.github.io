@@ -30,7 +30,7 @@
 <p style="text-align:center">Bisa bayar tunai / QRIS</p>
 <script>
 let layanan="Belanja Pasar",linkLokasi="";
-function pilih(b,n){layanan=n;document.querySelectorAll(".kartu").forEach(x=>x.classList.remove("aktif"));b.classList.add("aktif");document.getElementById("layanan").innerText=n}
+function pilih(b,n){layanan=n;document.querySelectorAll(".kartu").forEach(x=>x.classList.remove("aktif"));b.classList.add("aktif");document.getElementById("layanan").innerText=n;let u=new SpeechSynthesisUtterance("Silahkan pencet Google Map");u.lang="id-ID";speechSynthesis.speak(u)}
 function harga(){let h=document.getElementById("daftar");h.style.display=h.style.display=="none"?"block":"none"}
 function lokasi(){navigator.geolocation.getCurrentPosition(p=>{linkLokasi="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;document.getElementById("lok").innerText="✅ Lokasi siap dikirim"},()=>{document.getElementById("lok").innerText="❌ Lokasi tidak diizinkan"})}
 function kirim(){let isi=document.getElementById("catatan").value;window.open("https://wa.me/6282321238801?text="+encodeURIComponent("Halo, saya mau titip "+layanan+":\n"+isi+"\n\nLokasi saya: "+linkLokasi))}
