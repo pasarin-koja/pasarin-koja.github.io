@@ -27,7 +27,7 @@
 <textarea id="catatan" rows="4" placeholder="Tulis titipan di sini..." style="width:100%;margin-top:14px;padding:16px;border:0;border-radius:14px;font-size:17px;box-sizing:border-box"></textarea>
 <button onclick="lokasi()" style="width:100%;padding:16px;margin-top:12px;border:0;border-radius:14px;background:#12a150;color:#fff;font-size:17px;font-weight:bold">📍 Tunjukkan Lokasi Saya</button><p id="lok"></p>
 <button onclick="kirim()" style="width:100%;padding:18px;border:0;border-radius:14px;background:#12a150;color:#fff;font-size:19px;font-weight:bold">💬 Kirim WhatsApp</button>
-<p style="text-align:center">Bisa bayar tunai / QRIS</p>
+<p style="text-align:center">Bisa bayar tunai / QRIS</p><img src="IMG-20261218-WA0031.jpg" style="width:65%;max-width:320px;border-radius:20px;display:block;margin:auto"><script>let g=document.querySelector("img");g.style.width="65%";g.style.maxWidth="320px";g.onclick=ngomong;let t=document.createElement("div");t.innerText="🔊 Pencet Ibu Ngomong";t.style="font-weight:bold;margin:-38px auto 20px;background:rgba(0,0,0,.65);color:#fff;width:65%;max-width:320px;padding:8px 0;border-radius:0 0 20px 20px;position:relative";g.after(t);document.querySelector("button").style.display="none"</script>
 <script>
 let layanan="Belanja Pasar",linkLokasi="";
 function pilih(b,n){layanan=n;document.querySelectorAll(".kartu").forEach(x=>x.classList.remove("aktif"));b.classList.add("aktif");document.getElementById("layanan").innerText=n;let u=new SpeechSynthesisUtterance("Silahkan pencet Google Map");u.lang="id-ID";speechSynthesis.speak(u)}
