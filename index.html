@@ -95,3 +95,10 @@ if(li.textContent.toLowerCase().includes('keriting'))li.querySelector('.harga').
 });
 },1500);
 </script>
+<script>
+let b=document.createElement('button');
+b.textContent='📱 Jadikan Aplikasi';
+b.style.cssText='position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#16a34a;color:white;border:0;padding:12px 20px;border-radius:25px;font-size:16px;z-index:99';
+b.onclick=()=>alert('Pencet titik tiga ⋮ di kanan atas Chrome, terus pilih Tambahkan ke layar utama / Instal aplikasi');
+document.body.appendChild(b);
+</script>
