@@ -53,3 +53,23 @@ w.appendChild(l);
 let t=[...document.querySelectorAll('p,h2,div')].find(e=>e.children.length==0&&e.textContent.includes('Mau titip'));
 if(t)t.style.display='none';
 </script>
+<script>
+fetch('https://docs.google.com/spreadsheets/d/1wJd94QPSKpJEQGsFWw3wUPJvUVyKkNb2rWpPZiORA10/gviz/tq?tqx=out:csv&headers=0&t='+Date.now())
+.then(r=>r.text()).then(s=>{
+let rows=s.trim().split('\n').map(x=>x.split(',').map(y=>y.replace(/"/g,'')));
+document.querySelectorAll('#harga li').forEach(li=>{
+let nama=li.textContent.split('Rp')[0].trim().toLowerCase();
+let row=rows.find(r=>{let n=r[0].toLowerCase();return nama.startsWith(n.split(' ')[0])&&(!nama.startsWith('bawang')||nama.split(' ')[1]==n.split(' ')[1])});
+if(row)li.textContent=li.textContent.replace(/Rp[\d.]+/,'Rp'+Number(row[1].replace(/\D/g,'')).toLocaleString('id-ID'));
+});
+});
+</script><script>fetch('https://docs.google.com/spreadsheets/d/1wLjqUjA4J7WzQ9kXvN3mP5rT8yB2cD6eF0gH4jK7lM9n/gviz/tq?tqx=out:csv&headers=0&t='+Date.now())
+.then(r=>r.text()).then(s=>{
+let rows=s.trim().split('\n').map(x=>x.split(',').map(y=>y.replace(/"/g,'')));
+document.querySelectorAll('#harga li').forEach(li=>{
+let nama=li.textContent.split('Rp')[0].trim().toLowerCase();
+let row=rows.find(r=>{let n=r[0].toLowerCase();return nama.startsWith(n.split(' ')[0])&&(!nama.startsWith('bawang')||nama.split(' ')[1]==n.split(' ')[1])});
+if(row)li.textContent=li.textContent.replace(/Rp[\d.]+/,'Rp'+Number(row[1]).toLocaleString('id-ID'));
+});
+});
+</script>
