@@ -1,2 +1,37 @@
-<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasarin Koja</title><style>body{margin:0;font-family:Arial;background:#f4fbf5;color:#17351f}header{background:#16803c;color:#fff;padding:20px;text-align:center}section{padding:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#fff;border-radius:14px;padding:15px;box-shadow:0 2px 8px #0001}.btn{display:inline-block;background:#25d366;color:#fff;padding:12px 20px;border-radius:25px;text-decoration:none;font-weight:bold}</style><header><h1>🛒 Pasarin Koja</h1><p>Belanja kebutuhan harian, diantar sampai rumah</p></header><section style="text-align:center"><h2>Pasar dekat, belanja makin gampang</h2><p>Sayur, lauk, sembako, dan kebutuhan rumah tangga untuk warga Koja dan sekitarnya.</p><a class="btn" href="#">Pesan Lewat WhatsApp</a></section><section><h3>Kategori Belanja</h3><div class="grid"><div class="card"><b>🥬 Sayur Segar</b><p>Sayur harian pilihan</p></div><div class="card"><b>🍗 Lauk Pauk</b><p>Ayam, ikan, telur, daging</p></div><div class="card"><b>🍚 Sembako</b><p>Beras, minyak, gula, tepung</p></div><div class="card"><b>🧼 Kebutuhan Rumah</b><p>Sabun, deterjen, lainnya</p></div></div></section><section><h3>Produk Pilihan</h3><div class="grid"><div class="card"><b>Beras Premium 5 kg</b><p>Tanya harga hari ini</p></div><div class="card"><b>Telur Ayam 1 kg</b><p>Tanya harga hari ini</p></div><div class="card"><b>Minyak Goreng 2 L</b><p>Tanya harga hari ini</p></div><div class="card"><b>Paket Sayur Harian</b><p>Tanya harga hari ini</p></div></div></section><footer style="text-align:center;padding:20px">Pasarin Koja</footer><script>document.querySelector('header').insertAdjacentHTML('afterend','<img style="width:100%;display:block" src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=800">')</script>let linkLokasi="";function lokasi(){navigator.geolocation.getCurrentPosition(p=>{linkLokasi="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;document.getElementById("lok").innerText="✅ Lokasi siap dikirim"},()=>{document.getElementById("lok").innerText="❌ Lokasi tidak diizinkan"})}
-function kirim(){let isi=document.getElementById("catatan").value;let teks="Halo, saya mau titip "+layanan+":%0A"+encodeURIComponent(isi)+"%0A%0ALokasi saya: "+linkLokasi;window.open("https://wa.me/6282321238801?text="+teks)}</script></body></html><div style="text-align:center;font-size:90px;margin-top:10px">🧕</div><div style="text-align:center"><button onclick="let u=new SpeechSynthesisUtterance('Mau titip apa hari ini, Bu? Pilih layanan di bawah ya');u.lang='id-ID';speechSynthesis.speak(u)" style="padding:12px 20px;border:0;border-radius:30px;background:#087f3f;color:#fff;font-size:17px">🔊 Dengarkan Ibu Ngomong</button></div>
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasarin Koja</title>
+<style>body{font-family:sans-serif;background:#f2f8f2;margin:0;padding:16px;color:#102a33}.kartu{padding:24px 10px;border:2px solid #dfe8df;border-radius:18px;background:#fff;font-size:22px}.aktif{border-color:#12a150;background:#e9f9ee}.baris{display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid #eee;font-size:19px}.harga{color:#087f3f;font-weight:bold}</style></head>
+<body>
+<img src="IMG-20261220-WA4795.jpg" style="width:100%;border-radius:24px;display:block" alt="Ibu jualan di Pasar Koja">
+<h1 style="text-align:center;margin:10px;color:#087f3f">Pasarin Koja</h1>
+<div style="background:#fff;padding:16px;border-radius:16px;font-size:20px;text-align:center;margin-bottom:16px">Mau titip apa hari ini, Bu? 😊<br><small>Pilih layanan di bawah ya</small><br>
+<button onclick="let u=new SpeechSynthesisUtterance('Mau titip apa hari ini, Bu? Pilih layanan di bawah ya');u.lang='id-ID';speechSynthesis.speak(u)" style="margin-top:12px;padding:12px 20px;border:0;border-radius:30px;background:#087f3f;color:#fff;font-size:17px">🔊 Dengarkan Ibu Ngomong</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+<button class="kartu aktif" onclick="pilih(this,'Belanja Pasar')">🛒<br>Belanja</button>
+<button class="kartu" onclick="pilih(this,'Obat')">💊<br>Obat</button>
+<button class="kartu" onclick="pilih(this,'Laundry')">🧺<br>Laundry</button>
+<button class="kartu" onclick="pilih(this,'Sekolah')">🎒<br>Sekolah</button></div>
+<div style="background:#fff;border-radius:18px;padding:20px;margin-top:18px">
+<p style="font-size:20px">Layanan dipilih: <b id="layanan">Belanja Pasar</b></p>
+<button onclick="harga()" style="width:100%;padding:18px;border:0;border-radius:14px;background:#f59e0b;color:#fff;font-size:21px;font-weight:bold">💰 Lihat Harga Hari Ini</button>
+<div id="daftar">
+<div class="baris"><span>Beras</span><span class="harga">Rp14.500</span></div>
+<div class="baris"><span>Minyak curah</span><span class="harga">Rp23.000</span></div>
+<div class="baris"><span>Cabai rawit merah</span><span class="harga">Rp100.000</span></div>
+<div class="baris"><span>Cabai merah keriting</span><span class="harga">Rp80.000</span></div>
+<div class="baris"><span>Bawang merah</span><span class="harga">Rp35.000</span></div>
+<div class="baris"><span>Bawang putih</span><span class="harga">Rp40.000</span></div>
+<div class="baris"><span>Ayam</span><span class="harga">Rp45.000</span></div>
+<div class="baris"><span>Telur</span><span class="harga">Rp28.000</span></div>
+<div class="baris"><span>Gula</span><span class="harga">Rp20.000</span></div>
+</div></div>
+<textarea id="catatan" rows="4" placeholder="Tulis titipan di sini..." style="width:100%;margin-top:14px;padding:16px;border:0;border-radius:14px;font-size:17px;box-sizing:border-box"></textarea>
+<button onclick="lokasi()" style="width:100%;padding:16px;margin-top:12px;border:0;border-radius:14px;background:#12a150;color:#fff;font-size:17px;font-weight:bold">📍 Tunjukkan Lokasi Saya</button><p id="lok"></p>
+<button onclick="kirim()" style="width:100%;padding:18px;border:0;border-radius:14px;background:#12a150;color:#fff;font-size:19px;font-weight:bold">💬 Kirim WhatsApp</button>
+<p style="text-align:center">Bisa bayar tunai / QRIS</p>
+<script>
+let layanan="Belanja Pasar",linkLokasi="";
+function pilih(b,n){layanan=n;document.querySelectorAll(".kartu").forEach(x=>x.classList.remove("aktif"));b.classList.add("aktif");document.getElementById("layanan").innerText=n}
+function harga(){let h=document.getElementById("daftar");h.style.display=h.style.display=="none"?"block":"none"}
+function lokasi(){navigator.geolocation.getCurrentPosition(p=>{linkLokasi="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;document.getElementById("lok").innerText="✅ Lokasi siap dikirim"},()=>{document.getElementById("lok").innerText="❌ Lokasi tidak diizinkan"})}
+function kirim(){let isi=document.getElementById("catatan").value;window.open("https://wa.me/6282321238801?text="+encodeURIComponent("Halo, saya mau titip "+layanan+":\n"+isi+"\n\nLokasi saya: "+linkLokasi))}
+</script></body></html>
