@@ -42,6 +42,7 @@ if(b.innerText.trim()=='Pesan'){
    let harga=parseInt(b.parentElement.innerText.replace(/[^0-9]/g,'').slice(-6))||0;
    let warung=b.closest('.card').querySelector('h2').innerText;
    let k=warung+' - '+menu;
+  if(menu=='Mie Gacoan'||menu=='Mie Hompimpa'){let lv=prompt('Level pedas berapa? 0-8','1');if(lv===null)return;k+=' Lv'+lv;}
    cart[k]=cart[k]||{harga:harga,jumlah:0};
    cart[k].jumlah++;
    tampil();
