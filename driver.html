@@ -90,5 +90,12 @@ document.getElementById('btnInstall').onclick = function() {
   if (deferredPrompt) deferredPrompt.prompt();
 };
 </script>
+  <script>
+setTimeout(function() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw-driver.js');
+  }
+}, 1000);
+  </script>
 </body>
 </html>
