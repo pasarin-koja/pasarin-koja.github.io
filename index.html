@@ -104,4 +104,4 @@ document.body.appendChild(b);
 </script>
 <script>
 b.onclick=()=>alert('Pencet titik tiga ⋮ di kanan atas Chrome, geser ke bawah, terus pilih Instal dan buat pintasan / Tambahkan ke layar utama');
-</script>
+</script><script>let l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.appendChild(l);navigator.serviceWorker&&navigator.serviceWorker.register('sw.js');let p;addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e;b.textContent='📲 Instal Aplikasi';b.onclick=()=>p.prompt()})</script>
