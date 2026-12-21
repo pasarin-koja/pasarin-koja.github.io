@@ -35,7 +35,7 @@ x[1].map(m=>`<div class="menu"><span>${m[0]}<br><b>${r(m[1])}</b></span><button 
 <script>
 let cart={};
 document.querySelectorAll('button').forEach(b=>{
- if(b.innerText=='Pesan'){
+if(b.innerText.trim()=='Pesan'){
   b.onclick=()=>{
    let menu=b.parentElement.innerText.split('\n')[0];
    let harga=parseInt(b.parentElement.innerText.replace(/[^0-9]/g,'').slice(-6))||0;
