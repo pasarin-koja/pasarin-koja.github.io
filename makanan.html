@@ -28,3 +28,33 @@ x[1].map(m=>`<div class="menu"><span>${m[0]}<br><b>${r(m[1])}</b></span><button 
 `</div>`).join('');
 </script>
 </body></html>
+<div id="keranjang" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:14px;box-shadow:0 -3px 12px #0003;display:none">
+<b id="isi"></b><br>
+<button onclick="checkout()" style="background:#16a34a;color:#fff;border:0;padding:14px;border-radius:12px;width:100%;font-size:18px;font-weight:bold;margin-top:8px">Checkout via WhatsApp</button>
+</div>
+<script>
+let cart={};
+document.querySelectorAll('button').forEach(b=>{
+ if(b.innerText=='Pesan'){
+  b.onclick=()=>{
+   let menu=b.parentElement.innerText.split('\n')[0];
+   let harga=parseInt(b.parentElement.innerText.replace(/[^0-9]/g,'').slice(-6))||0;
+   let warung=b.closest('.card').querySelector('h2').innerText;
+   let k=warung+' - '+menu;
+   cart[k]=cart[k]||{harga:harga,jumlah:0};
+   cart[k].jumlah++;
+   tampil();
+  }
+ }
+});
+function tampil(){
+ let total=0,teks='';
+ for(let k in cart){total+=cart[k].harga*cart[k].jumlah;teks+=k+' x'+cart[k].jumlah+'\n'}
+ document.getElementById('keranjang').style.display='block';
+ document.getElementById('isi').innerText=teks+'Total: Rp'+total.toLocaleString('id-ID');
+}
+function checkout(){
+ let pesan='Halo PASARIN, saya mau pesan:\n'+document.getElementById('isi').innerText+'\nNama:\nAlamat:';
+ location.href='https://wa.me/6282321238801?text='+encodeURIComponent(pesan);
+}
+   </script>
