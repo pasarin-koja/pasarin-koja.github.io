@@ -119,4 +119,10 @@ b.style.cssText='background:#fff;margin:12px;padding:22px;border-radius:16px;tex
 b.onclick=()=>{a.style.display='block';b.after(a);a.scrollIntoView({behavior:'smooth'})};
 c.after(b);
 }
+</script><script>
+let p=[...document.querySelectorAll('div')].filter(e=>e.textContent.includes('Pasarin Makanan')).sort((a,b)=>a.textContent.length-b.textContent.length)[0];
+if(p)p.onclick=e=>{e.stopPropagation();location.href='makanan.html'};
+</script><script>
+let q=[...document.querySelectorAll('div')].find(e=>e.style.cursor=='pointer'&&e.textContent.includes('Pasarin Makanan'));
+if(q)q.onclick=()=>location.href='makanan.html';
 </script>
