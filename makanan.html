@@ -56,5 +56,9 @@ function tampil(){
 function checkout(){
  let pesan='Halo PASARIN, saya mau pesan:\n'+document.getElementById('isi').innerText+'\nNama:\nAlamat:';
  location.href='https://wa.me/6282321238801?text='+encodeURIComponent(pesan);
-}
+}function checkout(){
+let pesan='Halo PASARIN, saya mau pesan:\n'+document.getElementById('isi').innerText+'\nNama:\nAlamat:';
+let kirim=function(){location.href='https://wa.me/6282321238801?text='+encodeURIComponent(pesan);};
+if(navigator.geolocation){navigator.geolocation.getCurrentPosition(function(p){pesan+='\nLokasi: https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;kirim();},kirim);}else{kirim();}
+     }
    </script>
