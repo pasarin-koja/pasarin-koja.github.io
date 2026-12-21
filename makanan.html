@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasarin Makanan</title>
+<style>
+body{font-family:sans-serif;background:#f6f6f6;margin:0;padding:16px}
+a{color:#0a7d2c;text-decoration:none;font-weight:bold}
+h1{margin:10px 0}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
+.menu{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #eee}
+button{background:#0a7d2c;color:#fff;border:0;border-radius:10px;padding:8px 14px}
+</style></head><body>
+<a href="index.html">← Kembali</a>
+<h1>🍛 Pasarin Makanan</h1>
+<p>Pilih warungnya mang, terus pencet Pesan.</p>
+<div id="list"></div>
+<script>
+let w=[
+['Warteg Mamoka',[['Nasi Ayam Geprek',15000],['Nasi Telur Balado',12000],['Mie Goreng',13000]]],
+['Bakso Pak Kumis',[['Bakso Urat',18000],['Bakso Telur',17000],['Mie Ayam Bakso',20000]]],
+['Ayam Bakar Koja',[['Ayam Bakar + Nasi',22000],['Ayam Goreng + Nasi',20000],['Lele Goreng + Nasi',17000]]],
+['Soto Ayam Lamongan',[['Soto Ayam',16000],['Soto + Nasi',19000],['Sate Usus',3000]]]
+];
+let r=n=>'Rp'+n.toLocaleString('id-ID');
+document.getElementById('list').innerHTML=w.map(x=>
+`<div class="card"><h2>${x[0]}</h2>`+
+x[1].map(m=>`<div class="menu"><span>${m[0]}<br><b>${r(m[1])}</b></span><button onclick="alert('Pesan ${m[0]} dari ${x[0]}')">Pesan</button></div>`).join('')+
+`</div>`).join('');
+</script>
+</body></html>
