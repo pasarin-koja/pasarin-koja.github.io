@@ -79,3 +79,12 @@ function tambah(i,j){let warung=w[i][0],menu=w[i][1][j][0],harga=w[i][1][j][1],k
 function checkout(){let pesan='Halo PASARIN, saya mau pesan:\n'+document.getElementById('isi').innerText+'\nNama: '+(localStorage.nama||(localStorage.nama=prompt('Nama kamu?')||''))+'\nAlamat: '+(localStorage.alamat||(localStorage.alamat=prompt('Alamat lengkap?')||''))+'\nJemput di Toko: https://maps.google.com/?q=-6.130824,106.912193';let kirimWa=()=>{location.href='https://wa.me/6282321238801?text='+encodeURIComponent(pesan)};if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{pesan+='\nLokasi: https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;kirimWa()},kirimWa)}else kirimWa()}
 let l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.appendChild(l);if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js');
 </script></body></html>
+<script>
+let d=document.getElementById('daftar');
+let b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('Lihat Harga'));
+if(b)b.remove();
+let h=document.createElement('h3');h.textContent='💰 Perkiraan Harga Hari Ini';
+let c=document.querySelector('#hal-belanja .card');
+c.before(h);h.after(d);
+d.style.cssText='background:#fff;border-radius:16px;padding:8px 16px;margin:12px 0';
+</script>
