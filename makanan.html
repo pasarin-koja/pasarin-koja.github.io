@@ -55,7 +55,7 @@ function tampil(){
  let total=0,teks='';
  for(let k in cart){total+=cart[k].harga*cart[k].jumlah;teks+=k+' x'+cart[k].jumlah+'\n'}
  document.getElementById('keranjang').style.display='block';
- document.getElementById('isi').innerText=teks+'Total: Rp'+total.toLocaleString('id-ID');
+ document.getElementById('isi').innerText=teks+'Total: Rp'+total.toLocaleString('id-ID')+'\nOngkir: Rp10.000\nTotal Bayar: Rp'+(total+10000).toLocaleString('id-ID');
 }
 
 function checkout(){
