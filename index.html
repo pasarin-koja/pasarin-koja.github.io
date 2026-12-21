@@ -88,3 +88,10 @@ let c=document.querySelector('#hal-belanja .card');
 c.before(h);h.after(d);
 d.style.cssText='background:#fff;border-radius:16px;padding:8px 16px;margin:12px 0';
 </script>
+<script>
+let ganti=[['Ayam','🍗 Ayam'],['Telur','🥚 Telur'],['Cabai','🌶️ Cabai'],['Bawang','🧅 Bawang'],['Sayur','🥬 Sayur campur'],['Beras','🍚 Beras'],['Minyak','🫙 Minyak'],['Tempe','🟨 Tempe']];
+document.querySelectorAll('.chip').forEach(b=>{
+let g=ganti.find(x=>b.textContent.includes(x[0]));
+if(g){b.textContent=g[1];b.onclick=()=>t(g[1].split(' ').slice(1).join(' '))}
+});
+</script>
