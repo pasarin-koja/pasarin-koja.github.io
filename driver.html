@@ -5,3 +5,10 @@
 <div class="card" id="order"><div class="big">🔔 Order baru</div><p><b>Customer:</b> Contoh Customer<br><b>Alamat:</b> Contoh alamat Koja<br><b>Belanjaan:</b> Ayam, Cabai, Bawang<br><b>Ongkir:</b> Rp10.000</p><button onclick="ambil()">Ambil Order</button></div>
 <div class="card" id="antar" style="display:none"><div class="big">📦 Sedang diantar</div><p>Contoh alamat Koja</p><div class="row"><button class="wa">WA Customer</button><button class="maps">Maps</button></div><br><button onclick="selesai()">Selesai Antar</button></div>
 <script>let on=false,total=0,n=0;function online(){on=!on;status.textContent=on?'🟢 Online':'⚪ Offline';btnOnline.textContent=on?'Offline':'Online';btnOnline.className=on?'off':'';if(on&&navigator.geolocation){lokasi.textContent='Mencari lokasi...';navigator.geolocation.getCurrentPosition(p=>lokasi.textContent='📍 Lokasi aktif: '+p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5),()=>lokasi.textContent='⚠️ Izin lokasi ditolak')}else lokasi.textContent='Lokasi belum aktif'}function ambil(){order.style.display='none';antar.style.display='block'}function selesai(){antar.style.display='none';total+=10000;n++;hasil.textContent='Rp'+total.toLocaleString('id-ID');jumlah.textContent=n+' order selesai';alert('Order selesai 🎉')}</script></body></html>
+<script>
+let l=document.createElement('link');l.rel='manifest';l.href='/driver-manifest.json';document.head.appendChild(l);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/driver-sw.js');
+let tombol=document.createElement('button');tombol.textContent='⬇️ Instal Aplikasi Pasarin Driver';tombol.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;width:auto;background:#111;z-index:99';document.body.appendChild(tombol);
+let siap=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();siap=e});
+tombol.onclick=async()=>{if(siap){siap.prompt();await siap.userChoice;siap=null}else alert('Pencet titik tiga ⋮ di Chrome, terus pilih Instal aplikasi / Tambahkan ke Layar utama')};
+</script>
