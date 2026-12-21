@@ -1,0 +1,29 @@
+<!DOCTYPE html><meta name=viewport content="width=device-width,initial-scale=1"><title>Belanja Pasar</title>
+<style>body{font-family:Arial;margin:0;background:#f4fbf5;padding:16px;color:#17351f}h1{color:#159947;text-align:center}.c{background:#fff;border-radius:16px;padding:16px;margin:12px 0}button{border:0;border-radius:12px;padding:12px;margin:4px;background:#e8f5ec;font-size:16px}textarea,input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #ccc;border-radius:12px;font-size:16px;margin:6px 0}.wa{background:#25d366;color:#fff;width:100%;font-size:20px;font-weight:bold;padding:17px}</style>
+<h1>🛒 Belanja Pasar</h1>
+<div class=c><b>Pencet yang mau dibeli:</b><br>
+<button onclick="t('Ayam 1 ekor')">🍗 Ayam 1 ekor</button><button onclick="t('Telur 1/2 kg')">🥚 Telur 1/2 kg</button><button onclick="t('Cabai 1 ons')">🌶️ Cabai 1 ons</button><button onclick="t('Bawang merah 1/4 kg')">🧅 Bawang 1/4 kg</button><button onclick="t('Sayur campur Rp10.000')">🥬 Sayur Rp10rb</button><button onclick="t('Beras 5 kg')">🍚 Beras 5 kg</button><button onclick="t('Minyak 1 liter')">🫙 Minyak 1L</button><button onclick="t('Tempe 2 papan')">🟨 Tempe 2</button>
+<textarea id=list rows=5 placeholder="Titipannya tulis di sini, boleh nambah sendiri..."></textarea>
+<p>Harga ikut pasar hari ini, dikonfirmasi admin sesudah ditimbang. Ongkir Rp10.000</p></div>
+<div class=c><input id=nama placeholder="Nama"><input id=alamat placeholder="Alamat rumah"></div>
+<button class=wa onclick="kirim()">Pesan lewat WhatsApp</button>
+<script>
+nama.value=localStorage.nama||'';alamat.value=localStorage.alamat||'';
+function t(x){list.value+=(list.value?'\n':'')+'- '+x}
+let pasar=[
+['Pasar Koja Baru',-6.1135,106.9225],['Pasar Lontar',-6.1192,106.9105],
+['Pasar Rawa Badak',-6.1148,106.8978],['Pasar Walang Baru',-6.1230,106.8995],
+['Pasar Muncang',-6.1215,106.9048],['Pasar Sindang',-6.1085,106.9175],
+['Pasar Waru',-6.1255,106.9125]];
+function jarak(a,b,c,d){let x=(c-a)*111,y=(d-b)*111*Math.cos(a*Math.PI/180);return Math.hypot(x,y)}
+function kirim(){
+if(!list.value)return alert('Isi dulu titipannya ya');
+localStorage.nama=nama.value;localStorage.alamat=alamat.value;
+navigator.geolocation.getCurrentPosition(p=>{
+let la=p.coords.latitude,lo=p.coords.longitude;
+pasar.sort((a,b)=>jarak(la,lo,a[1],a[2])-jarak(la,lo,b[1],b[2]));
+let m=pasar[0];
+let teks=`Halo PASARIN, saya mau titip belanja pasar\n\nTitipan:\n${list.value}\n\nJemput di Pasar: ${m[0]} (paling dekat)\nLokasi Pasar: https://maps.google.com/?q=${m[1]},${m[2]}\n\nNama: ${nama.value}\nAlamat Customer: ${alamat.value}\nLokasi Customer: https://maps.google.com/?q=${la},${lo}\n\nOngkir: Rp10.000\nHarga belanjaan: ikut pasar, konfirmasi admin`;
+location.href='https://wa.me/6282321238801?text='+encodeURIComponent(teks);
+},()=>alert('Pencet Izinkan lokasi ya, biar pasar terdekatnya ketemu'))}
+</script>
