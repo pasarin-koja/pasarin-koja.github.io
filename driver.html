@@ -91,7 +91,7 @@ window.addEventListener('beforeinstallprompt', function(e) {
 });
 document.getElementById('btnInstall').onclick = function() {
   if (deferredPrompt) deferredPrompt.prompt();
-};function daftarDriver(){let n=document.getElementById('namaDriver').value.trim();let h=document.getElementById('hpDriver').value.trim();if(!n||!h){alert('Isi nama sama nomor HP dulu mang');return;}localStorage.setItem('namaDriver',n);localStorage.setItem('hpDriver',h);document.getElementById('hasilDaftar').textContent='✅ Terdaftar: '+n+' - '+h;}
+};function daftarDriver(){let n=document.getElementById('nama').value.trim();let hp=document.getElementById('hp').value.trim();let plat=document.getElementById('plat').value.trim();if(!n||!hp||!plat){alert('Isi semua dulu mang');return;}localStorage.setItem('namaDriver',n);localStorage.setItem('hpDriver',hp);localStorage.setItem('platDriver',plat);document.querySelector('.nama').textContent=n;document.getElementById('formDaftar').style.display='none';alert('Berhasil daftar, selamat datang '+n);}if(localStorage.getItem('namaDriver')){document.querySelector('.nama').textContent=localStorage.getItem('namaDriver');document.getElementById('formDaftar').style.display='none';}
 </script>
   <script>
 setTimeout(function() {
