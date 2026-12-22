@@ -77,6 +77,7 @@ btn.onclick = function() {
     dotEl.className = 'dot';
     btn.textContent = 'Online';
     btn.className = '';
+    document.getElementById('mapBox').style.display = 'none';
     lokasiEl.textContent = 'Lokasi belum aktif';
     if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   }
