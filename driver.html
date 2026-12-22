@@ -48,4 +48,14 @@ let m=txt.match(/📍\s*([^\n]+)/);
 let tujuan=m?m[1]:"Koja, Jakarta Utara";
 location.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(tujuan);
 },true);
+</script><script>
+document.addEventListener("click",function(e){
+let t=e.target.closest("button,a");
+if(!t||!/WhatsApp/.test(t.innerText))return;
+e.preventDefault();e.stopPropagation();
+let m=document.body.innerText.replace(/[\s-]/g,"").match(/(08\d{8,13})/);
+if(!m){alert("Nomor customer gak ketemu");return;}
+let no="62"+m[1].slice(1);
+location.href="https://wa.me/"+no+"?text="+encodeURIComponent("Halo, ini driver Pasarin. Ordernya lagi saya antar ya.");
+},true);
 </script></body></html>
