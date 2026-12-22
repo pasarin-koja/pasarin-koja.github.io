@@ -5,63 +5,14 @@
 <title>Pasarin Driver</title>
 <link rel="manifest" href="driver-manifest.json">
 <meta name="theme-color" content="#f97316">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:16px}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
 h1{font-size:22px;margin:0 0 4px}
 button{width:100%;padding:15px;border:0;border-radius:12px;background:#f97316;color:#fff;font-size:17px;font-weight:bold;margin-top:8px}
-button.off{background:#6b7280}
-button.hijau{background:#22c55e}
+button.off{background:#6b7280}button.hijau{background:#22c55e}button.biru{background:#2563eb}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9ca3af}
-.dot.on{background:#22c55e}
-.kecil{color:#666;font-size:14px}
-</style></head><body>
-<div class="card">
-<h1>🛵 Pasarin Driver</h1>
-<p class="kecil"><span id="dot" class="dot"></span> <span id="status">Offline</span></p>
-<button id="btn" onclick="toggle()">Mulai Online</button>
-</div>
-<div id="orders"></div>
-<script>
-const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
-let online=localStorage.getItem("online")=="1";
-function render(){
- document.getElementById("dot").className="dot"+(online?" on":"");
- document.getElementById("status").textContent=online?"Online, nunggu order...":"Offline";
- let b=document.getElementById("btn");
- b.textContent=online?"Matikan / Offline":"Mulai Online";
- b.className=online?"off":"";
- if(!online)document.getElementById("orders").innerHTML="";
-}
-function toggle(){online=!online;localStorage.setItem("online",online?"1":"0");render();if(online)load();}
-async function load(){
- if(!online)return;
- try{
-  let r=await fetch(DB+"/orders.json");
-  let data=await r.json();
-  let html="";
-  if(data){
-   Object.entries(data).reverse().forEach(([id,o])=>{
-    if(o.status=="selesai")return;
-    html+=`<div class="card">
-    <b>${o.nama||"Customer"}</b><br>
-    <span class="kecil">${o.alamat||""}</span><br><br>
-    🛒 ${o.belanja||o.pesanan||o.catatan||"-"}<br>
-    💰 Total: Rp${Number(o.total||0).toLocaleString("id-ID")}<br>
-    📱 ${o.wa||o.hp||"-"}<br>
-    <span class="kecil">Status: ${o.status||"baru"}</span>
-    ${!o.status||o.status=="baru"
-      ?`<button class="hijau" onclick="ubah('${id}','diambil')">Ambil Order Ini</button>`
-      :`<button onclick="ubah('${id}','selesai')">Selesai Antar</button>`}
-    </div>`;
-   });
-  }
-  document.getElementById("orders").innerHTML=html||'<div class="card">Belum ada order masuk mang, sabar ya...</div>';
- }catch(e){}
-}
-async function ubah(id,st){
- await fetch(DB+"/orders/"+id+".json",{method:"PATCH",body:JSON.stringify({status:st})});
- load();
-}
-render();load();setInterval(load,5000);
-</script></body></html>
+.dot.on{background:#22c55e}.kecil{color:#666;font-size:14px}
+#map{height:260px;border-radius:16px;margin-bottom:
