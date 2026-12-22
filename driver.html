@@ -1,103 +1,67 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
+<html lang="id"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pasarin Driver</title>
 <link rel="manifest" href="driver-manifest.json">
 <meta name="theme-color" content="#f97316">
 <style>
-body{font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:16px}
-.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
 h1{font-size:22px;margin:0 0 4px}
-.nama{font-size:20px;font-weight:bold}
-.status{color:#666;margin:6px 0}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:#f97316;color:#fff;font-size:17px;font-weight:bold;margin-top:8px}
+button.off{background:#6b7280}
+button.hijau{background:#22c55e}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9ca3af}
 .dot.on{background:#22c55e}
-button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:bold;color:#fff;background:#22c55e}
-button.off{background:#6b7280}
-button.install{background:#111827;margin-bottom:14px;display:none}
-.angka{font-size:24px;font-weight:bold;color:#f97316}
-</style>
-</head>
-<body>
-
-<button id="btnInstall" class="install">⬇️ Instal Aplikasi Pasarin Driver</button>
-<div class="card" id="formDaftar"><h1>Pasarin Koja</h1><p class="sub">Daftar Driver</p><input id="nama" placeholder="Nama lengkap"><input id="hp" placeholder="No HP"><input id="plat" placeholder="Plat nomor"><button onclick="daftarDriver()">Daftar</button></div>
+.kecil{color:#666;font-size:14px}
+</style></head><body>
 <div class="card">
-<h1><img src="IMG-20261221-WA2913.jpg" style="width:42px;height:42px;border-radius:50%;vertical-align:middle"> Pasarin Driver</h1>
-  <div class="nama">Budi Santoso</div>
-  <div class="status"><span id="dot" class="dot"></span> <span id="status">Offline</span></div>
-  <div class="status" id="lokasi">Lokasi belum aktif</div>
-  <button id="btnOnline">Online</button>
-<div id="mapBox" style="display:none;margin:10px 0"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox=106.88%2C-6.15%2C106.98%2C-6.07&layer=mapnik" style="width:100%;height:260px;border:0;border-radius:12px"></iframe></div>
+<h1>🛵 Pasarin Driver</h1>
+<p class="kecil"><span id="dot" class="dot"></span> <span id="status">Offline</span></p>
+<button id="btn" onclick="toggle()">Mulai Online</button>
 </div>
-
-<div class="card">
-  <b>Penghasilan hari ini</b>
-  <div class="angka">Rp0</div>
-  <div>0 order selesai</div>
-</div>
-
-<div class="card" id="orderBox">
-<b>Order baru</b>
-<p>Belum ada order. Nyalain Online, tunggu penumpang Koja order ya mang.</p>
-</div>
-
+<div id="orders"></div>
 <script>
-let online = false;
-let watchId = null;
-const btn = document.getElementById('btnOnline');
-const statusEl = document.getElementById('status');
-const lokasiEl = document.getElementById('lokasi');
-const dotEl = document.getElementById('dot');
-
-btn.onclick = function() {
-  online = !online;
-
-  if (online) {
-    statusEl.textContent = 'Online';
-    dotEl.className = 'dot on';
-    btn.textContent = 'Offline';
-    btn.className = 'off';
-    document.getElementById('mapBox').style.display = 'block';
-    lokasiEl.textContent = 'Mencari lokasi...';
-
-    watchId = navigator.geolocation.watchPosition(function(pos) {
-      lokasiEl.textContent = 'Lokasi aktif: ' +
-        pos.coords.latitude.toFixed(5) + ', ' +
-        pos.coords.longitude.toFixed(5);
-    }, function() {
-      lokasiEl.textContent = 'Lokasi ditolak, izinkan lokasi di HP ya';
-    }, {enableHighAccuracy:true});
-
-  } else {
-    statusEl.textContent = 'Offline';
-    dotEl.className = 'dot';
-    btn.textContent = 'Online';
-    btn.className = '';
-    document.getElementById('mapBox').style.display = 'none';
-    lokasiEl.textContent = 'Lokasi belum aktif';
-    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
+let online=localStorage.getItem("online")=="1";
+function render(){
+ document.getElementById("dot").className="dot"+(online?" on":"");
+ document.getElementById("status").textContent=online?"Online, nunggu order...":"Offline";
+ let b=document.getElementById("btn");
+ b.textContent=online?"Matikan / Offline":"Mulai Online";
+ b.className=online?"off":"";
+ if(!online)document.getElementById("orders").innerHTML="";
+}
+function toggle(){online=!online;localStorage.setItem("online",online?"1":"0");render();if(online)load();}
+async function load(){
+ if(!online)return;
+ try{
+  let r=await fetch(DB+"/orders.json");
+  let data=await r.json();
+  let html="";
+  if(data){
+   Object.entries(data).reverse().forEach(([id,o])=>{
+    if(o.status=="selesai")return;
+    html+=`<div class="card">
+    <b>${o.nama||"Customer"}</b><br>
+    <span class="kecil">${o.alamat||""}</span><br><br>
+    🛒 ${o.belanja||o.pesanan||o.catatan||"-"}<br>
+    💰 Total: Rp${Number(o.total||0).toLocaleString("id-ID")}<br>
+    📱 ${o.wa||o.hp||"-"}<br>
+    <span class="kecil">Status: ${o.status||"baru"}</span>
+    ${!o.status||o.status=="baru"
+      ?`<button class="hijau" onclick="ubah('${id}','diambil')">Ambil Order Ini</button>`
+      :`<button onclick="ubah('${id}','selesai')">Selesai Antar</button>`}
+    </div>`;
+   });
   }
-};
-
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', function(e) {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('btnInstall').style.display = 'block';
-});
-document.getElementById('btnInstall').onclick = function() {
-  if (deferredPrompt) deferredPrompt.prompt();
-};function daftarDriver(){let n=document.getElementById('nama').value.trim();let hp=document.getElementById('hp').value.trim();let plat=document.getElementById('plat').value.trim();if(!n||!hp||!plat){alert('Isi semua dulu mang');return;}localStorage.setItem('namaDriver',n);localStorage.setItem('hpDriver',hp);localStorage.setItem('platDriver',plat);document.querySelector('.nama').textContent=n;document.getElementById('formDaftar').style.display='none';alert('Berhasil daftar, selamat datang '+n);}if(localStorage.getItem('namaDriver')){document.querySelector('.nama').textContent=localStorage.getItem('namaDriver');document.getElementById('formDaftar').style.display='none';}
-</script>
-  <script>
-setTimeout(function() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw-driver.js');
-  }
-}, 1000);
-  </script>
-</body>
-</html>
+  document.getElementById("orders").innerHTML=html||'<div class="card">Belum ada order masuk mang, sabar ya...</div>';
+ }catch(e){}
+}
+async function ubah(id,st){
+ await fetch(DB+"/orders/"+id+".json",{method:"PATCH",body:JSON.stringify({status:st})});
+ load();
+}
+render();load();setInterval(load,5000);
+</script></body></html>
