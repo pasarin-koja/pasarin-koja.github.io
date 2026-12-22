@@ -26,4 +26,16 @@ function toggle(){on=!on;localStorage.online=on?"1":"0";if(on)bunyi();render();l
 async function ubah(id,s){await fetch(DB+"/orders/"+id+".json",{method:"PATCH",body:JSON.stringify({status:s})});load()}
 async function load(){if(!on)return;try{let d=await(await fetch(DB+"/orders.json")).json(),h="",baru=0;if(d)Object.entries(d).reverse().forEach(([id,o])=>{if(o.status=="selesai")return;if((!o.status||o.status=="baru")&&!lama.has(id)){lama.add(id);if(!awal)baru=1}let wa=(o.wa||"").replace(/\D/g,"").replace(/^0/,"62");h+=`<div class="c"><b>${o.nama||"Customer"}</b><br><span class="kecil">${o.alamat||""}</span><br><br>🛒 ${o.belanja||"-"}<br>🏪 ${o.pasar||""}<br>📱 ${o.wa||"-"}<br><span class="kecil">Status: ${o.status||"baru"}</span><button class="biru" onclick="open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent('${(o.alamat||"").replace(/'/g,"")}'))">🧭 Navigasi</button><button class="hijau" onclick="open('https://wa.me/${wa}')">💬 WA Customer</button>${!o.status||o.status=="baru"?`<button class="hijau" onclick="ubah('${id}','diambil')">Ambil Order</button>`:`<button onclick="ubah('${id}','selesai')">Selesai Antar</button>`}</div>`});localStorage.lama=JSON.stringify([...lama]);if(baru)bunyi();awal=0;orders.innerHTML=h||'<div class="c">Belum ada order masuk mang...</div>'}catch(e){}}
 render();load();setInterval(load,5000);
+</script><script>
+bunyi=function(){
+try{
+speechSynthesis.cancel();
+for(let i=0;i<3;i++){
+let s=new SpeechSynthesisUtterance("Order Pasarin! Order Pasarin!");
+s.lang="id-ID";s.rate=.9;s.pitch=1.1;s.volume=1;
+speechSynthesis.speak(s);
+}
+}catch(e){}
+navigator.vibrate&&navigator.vibrate([500,200,500,200,800]);
+};
 </script></body></html>
