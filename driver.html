@@ -38,4 +38,14 @@ speechSynthesis.speak(s);
 }catch(e){}
 navigator.vibrate&&navigator.vibrate([500,200,500,200,800]);
 };
+</script><script>
+document.addEventListener("click",function(e){
+let t=e.target.closest("button,a");
+if(!t||!/Navigasi/.test(t.innerText))return;
+e.preventDefault();e.stopPropagation();
+let txt=document.body.innerText;
+let m=txt.match(/📍\s*([^\n]+)/);
+let tujuan=m?m[1]:"Koja, Jakarta Utara";
+location.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(tujuan);
+},true);
 </script></body></html>
