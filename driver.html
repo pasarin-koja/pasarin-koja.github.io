@@ -91,7 +91,7 @@ window.addEventListener('beforeinstallprompt', function(e) {
 });
 document.getElementById('btnInstall').onclick = function() {
   if (deferredPrompt) deferredPrompt.prompt();
-};
+};function daftarDriver(){let n=document.getElementById('namaDriver').value.trim();let h=document.getElementById('hpDriver').value.trim();if(!n||!h){alert('Isi nama sama nomor HP dulu mang');return;}localStorage.setItem('namaDriver',n);localStorage.setItem('hpDriver',h);document.getElementById('hasilDaftar').textContent='✅ Terdaftar: '+n+' - '+h;}
 </script>
   <script>
 setTimeout(function() {
