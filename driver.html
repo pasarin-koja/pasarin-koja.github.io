@@ -61,6 +61,7 @@ btn.onclick = function() {
     dotEl.className = 'dot on';
     btn.textContent = 'Offline';
     btn.className = 'off';
+    document.getElementById('mapBox').style.display = 'block';
     lokasiEl.textContent = 'Mencari lokasi...';
 
     watchId = navigator.geolocation.watchPosition(function(pos) {
