@@ -1,18 +1,29 @@
-<!DOCTYPE html>
-<html lang="id"><head>
+<!DOCTYPE html><html lang="id"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pasarin Driver</title>
-<link rel="manifest" href="driver-manifest.json">
 <meta name="theme-color" content="#f97316">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:16px}
-.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
-h1{font-size:22px;margin:0 0 4px}
-button{width:100%;padding:15px;border:0;border-radius:12px;background:#f97316;color:#fff;font-size:17px;font-weight:bold;margin-top:8px}
-button.off{background:#6b7280}button.hijau{background:#22c55e}button.biru{background:#2563eb}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9ca3af}
-.dot.on{background:#22c55e}.kecil{color:#666;font-size:14px}
-#map{height:260px;border-radius:16px;margin-bottom:
+body{font-family:Arial;background:#fff7ed;margin:0;padding:16px}
+.c{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:#f97316;color:#fff;font-size:16px;font-weight:bold;margin-top:8px}
+.off{background:#6b7280}.hijau{background:#22c55e}.biru{background:#2563eb}
+.kecil{color:#666;font-size:14px}
+iframe{width:100%;height:260px;border:0;border-radius:16px;margin-bottom:12px;display:none}
+</style></head><body>
+<div class="c"><h2>🛵 Pasarin Driver</h2>
+<p class="kecil" id="st">Offline</p>
+<button id="btn" onclick="toggle()">Mulai Online</button></div>
+<iframe id="map"></iframe>
+<div id="orders"></div>
+<script>
+const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
+let on=localStorage.online=="1",lama=new Set(JSON.parse(localStorage.lama||"[]")),awal=1,ac;
+function bunyi(){try{ac=ac||new AudioContext();[0,400,800].forEach(d=>{let o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.3;o.start(ac.currentTime+d/1000);o.stop(ac.currentTime+d/1000+.3)})}catch(e){}navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}
+function gps(){if(!on){map.style.display="none";return}navigator.geolocation.getCurrentPosition(p=>{map.src="https://maps.google.com/maps?q="+p.coords.latitude+","+p.coords.longitude+"&z=16&output=embed";map.style.display="block"},()=>{})}
+function render(){st.textContent=on?"🟢 Online, nunggu order...":"⚪ Offline";btn.textContent=on?"Matikan / Offline":"Mulai Online";btn.className=on?"off":"";if(!on)orders.innerHTML="";gps()}
+function toggle(){on=!on;localStorage.online=on?"1":"0";if(on)bunyi();render();load()}
+async function ubah(id,s){await fetch(DB+"/orders/"+id+".json",{method:"PATCH",body:JSON.stringify({status:s})});load()}
+async function load(){if(!on)return;try{let d=await(await fetch(DB+"/orders.json")).json(),h="",baru=0;if(d)Object.entries(d).reverse().forEach(([id,o])=>{if(o.status=="selesai")return;if((!o.status||o.status=="baru")&&!lama.has(id)){lama.add(id);if(!awal)baru=1}let wa=(o.wa||"").replace(/\D/g,"").replace(/^0/,"62");h+=`<div class="c"><b>${o.nama||"Customer"}</b><br><span class="kecil">${o.alamat||""}</span><br><br>🛒 ${o.belanja||"-"}<br>🏪 ${o.pasar||""}<br>📱 ${o.wa||"-"}<br><span class="kecil">Status: ${o.status||"baru"}</span><button class="biru" onclick="open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent('${(o.alamat||"").replace(/'/g,"")}'))">🧭 Navigasi</button><button class="hijau" onclick="open('https://wa.me/${wa}')">💬 WA Customer</button>${!o.status||o.status=="baru"?`<button class="hijau" onclick="ubah('${id}','diambil')">Ambil Order</button>`:`<button onclick="ubah('${id}','selesai')">Selesai Antar</button>`}</div>`});localStorage.lama=JSON.stringify([...lama]);if(baru)bunyi();awal=0;orders.innerHTML=h||'<div class="c">Belum ada order masuk mang...</div>'}catch(e){}}
+render();load();setInterval(load,5000);
+</script></body></html>
