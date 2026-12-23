@@ -1,7 +1,45 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8">
+<html lang="id">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Pasarin</title>
 <style>
-*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#f4f6f5}
-header{background:#00aa5b;color:#fff;padding:18px}header h1
+body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4}
+header{background:#00aa5b;color:#fff;padding:18px;font-size:22px;font-weight:bold}
+main{padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0002}
+button{background:#00aa5b;color:#fff;border:0;border-radius:10px;padding:14px 18px;font-size:17px;width:100%}
+.small{color:#555}
+</style>
+</head>
+<body>
+<header>Admin Pasarin</header>
+<main>
+<div class="card">
+<h2>Orderan Masuk</h2>
+<p class="small" id="info">Memuat orderan...</p>
+<div id="list"></div>
+</div>
+<button onclick="muat()">Muat Ulang Orderan</button>
+</main>
+<script>
+function muat(){
+  var data=[];
+  try{data=JSON.parse(localStorage.getItem('pasarin_orders')||'[]')}catch(e){}
+  var list=document.getElementById('list');
+  var info=document.getElementById('info');
+  if(!data.length){
+    info.textContent='Belum ada orderan di HP ini. Halaman admin sudah normal, tidak putih lagi.';
+    list.innerHTML='';
+    return;
+  }
+  info.textContent='Ada '+data.length+' orderan';
+  list.innerHTML=data.map(function(o,i){
+    return '<div class="card"><b>Order '+(i+1)+'</b><br>'+JSON.stringify(o)+'</div>';
+  }).join('');
+}
+muat();
+</script>
+</body>
+</html>
