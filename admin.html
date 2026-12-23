@@ -5,40 +5,42 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Pasarin</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4}
-header{background:#00aa5b;color:#fff;padding:18px;font-size:22px;font-weight:bold}
-main{padding:16px}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0002}
-button{background:#00aa5b;color:#fff;border:0;border-radius:10px;padding:14px 18px;font-size:17px;width:100%}
-.small{color:#555}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4;color:#222}
+header{background:#00aa5b;color:#fff;padding:20px;font-size:24px;font-weight:bold}
+main{padding:16px;max-width:700px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px #0002}
+.big{font-size:42px;font-weight:bold;color:#00aa5b}
+button{background:#00aa5b;color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;width:100%;margin-top:10px}
+button.abu{background:#555}button.merah{background:#d33}
+a.wa{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;border-radius:12px;padding:14px;font-size:17px;margin-top:10px}
+.small{color:#555;line-height:1.5;word-break:break-word}
 </style>
 </head>
 <body>
 <header>Admin Pasarin</header>
 <main>
-<div class="card">
-<h2>Orderan Masuk</h2>
-<p class="small" id="info">Memuat orderan...</p>
+<div class="card"><div class="big" id="jumlah">0</div><div>Orderan masuk</div><p class="small" id="info">Memuat orderan...</p></div>
 <div id="list"></div>
-</div>
-<button onclick="muat()">Muat Ulang Orderan</button>
+<button onclick="muat();bunyi('Orderan dimuat ulang')">🔄 Muat Ulang Orderan</button>
+<button class="abu" onclick="bunyi('Halo Mang, admin Pasarin siap. Ada orderan masuk')">🔊 Tes Suara Admin</button>
+<button class="merah" onclick="hapus()">Hapus Semua Orderan di HP Ini</button>
 </main>
 <script>
+function bunyi(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='id-ID';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function aman(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function muat(){
-  var data=[];
-  try{data=JSON.parse(localStorage.getItem('pasarin_orders')||'[]')}catch(e){}
-  var list=document.getElementById('list');
-  var info=document.getElementById('info');
-  if(!data.length){
-    info.textContent='Belum ada orderan di HP ini. Halaman admin sudah normal, tidak putih lagi.';
-    list.innerHTML='';
-    return;
-  }
-  info.textContent='Ada '+data.length+' orderan';
-  list.innerHTML=data.map(function(o,i){
-    return '<div class="card"><b>Order '+(i+1)+'</b><br>'+JSON.stringify(o)+'</div>';
-  }).join('');
+ var data=[];try{data=JSON.parse(localStorage.getItem('pasarin_orders')||'[]')}catch(e){}
+ document.getElementById('jumlah').textContent=data.length;
+ document.getElementById('info').textContent=data.length?'Ada orderan baru, cek di bawah ini':'Belum ada orderan';
+ document.getElementById('list').innerHTML=data.map(function(o,i){
+  var nama=o.nama||o.name||'Pembeli';var total=o.total||o.jumlah||'';
+  var isi=o.items||o.item||o.pesanan||o;
+  var hp=String(o.hp||o.phone||o.wa||'').replace(/\D/g,'');
+  if(hp.charAt(0)==='0')hp='62'+hp.slice(1);
+  return '<div class="card"><h3>Order '+(i+1)+' - '+aman(nama)+'</h3><p class="small">'+aman(typeof isi==='string'?isi:JSON.stringify(isi))+'</p>'+(total?'<p><b>Total: Rp'+aman(total)+'</b></p>':'')+(hp?'<a class="wa" href="https://wa.me/'+hp+'">Chat WA Pembeli</a>':'')+'</div>';
+ }).join('');
 }
+function hapus(){if(confirm('Hapus semua orderan di HP ini?')){localStorage.removeItem('pasarin_orders');muat()}}
 muat();
 </script>
 </body>
