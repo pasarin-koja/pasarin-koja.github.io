@@ -6,14 +6,17 @@
 <title>Pasarin Koja - Warung Makan</title>
 <style>
   body{font-family:sans-serif;margin:0;background:#f4f4f4;padding:16px}
-  h1{color:#0b3d2e}
-  .item{background:#fff;border-radius:16px;padding:16px;margin:12px 0}
-  .nama{font-size:22px;font-weight:bold}
-  .harga{font-size:18px;color:#e65100}
-  button{font-size:20px;padding:14px 20px;border:0;border-radius:12px;margin:6px 4px 0 0}
-  .speaker{background:#ff9800;color:#fff}
-  .tambah{background:#0b3d2e;color:#fff}
-  .kurang{background:#ddd}
+  h1{color:#0b3d2e;margin-bottom:4px}
+  .item{background:#fff;border-radius:16px;padding:16px;margin:12px 0;
+    display:flex;justify-content:space-between;align-items:center}
+  .nama{font-size:20px;font-weight:bold}
+  .harga{font-size:17px;color:#e65100}
+  button{border:0;border-radius:12px;cursor:pointer}
+  .speaker{background:#fff3e0;font-size:20px;padding:8px 10px}
+  .tambah{background:#0b3d2e;color:#fff;font-size:20px;padding:12px 16px}
+  .kurang{background:#ddd;font-size:20px;padding:12px 16px}
+  .jumlah{font-size:22px;font-weight:bold;margin:0 8px}
+  #suara{background:#ff9800;color:#fff;font-size:17px;padding:10px 16px}
   #keranjang{position:sticky;bottom:0;background:#0b3d2e;color:#fff;
     width:100%;padding:20px;font-size:22px;border-radius:16px}
 </style>
@@ -21,7 +24,7 @@
 <body>
 
 <h1>🍽️ Warung Bu Sari</h1>
-<p>Tap speaker untuk dengar, tap + untuk tambah</p>
+<button id="suara" onclick="gantiSuara()">🔊 Suara: Nyala</button>
 
 <div id="menu"></div>
 <button id="keranjang" onclick="bacaKeranjang()">🛒 Keranjang: Rp0</button>
@@ -35,12 +38,20 @@ const menu = [
   {nama:"Kerupuk", harga:2000},
 ];
 const isi = {};
+let suaraNyala = true;
 
 function bunyi(teks){
+  if(!suaraNyala) return;
   speechSynthesis.cancel();
   const s = new SpeechSynthesisUtterance(teks);
   s.lang = 'id-ID'; s.rate = 0.9;
   speechSynthesis.speak(s);
+}
+function gantiSuara(){
+  suaraNyala = !suaraNyala;
+  document.getElementById('suara').textContent =
+    suaraNyala ? '🔊 Suara: Nyala' : '🔇 Suara: Mati';
+  if(suaraNyala) bunyi('Suara nyala');
 }
 function rupiah(n){ return 'Rp' + n.toLocaleString('id-ID'); }
 function sebutHarga(n){ return n.toLocaleString('id-ID') + ' rupiah'; }
@@ -48,12 +59,17 @@ function sebutHarga(n){ return n.toLocaleString('id-ID') + ' rupiah'; }
 function gambar(){
   document.getElementById('menu').innerHTML = menu.map((m,i)=>`
     <div class="item">
-      <div class="nama">${m.nama}</div>
-      <div class="harga">${rupiah(m.harga)}</div>
-      <button class="speaker" onclick="bunyi('${m.nama}, ${sebutHarga(m.harga)}')">🔊 Dengar</button>
-      <button class="kurang" onclick="ubah(${i},-1)">−</button>
-      <b style="font-size:22px">${isi[i]||0}</b>
-      <button class="tambah" onclick="ubah(${i},1)">+ Tambah</button>
+      <div>
+        <div class="nama">${m.nama}
+          <button class="speaker" onclick="bunyi('${m.nama}, ${sebutHarga(m.harga)}')">🔊</button>
+        </div>
+        <div class="harga">${rupiah(m.harga)}</div>
+      </div>
+      <div>
+        <button class="kurang" onclick="ubah(${i},-1)">−</button>
+        <span class="jumlah">${isi[i]||0}</span>
+        <button class="tambah" onclick="ubah(${i},1)">+</button>
+      </div>
     </div>`).join('');
   const total = menu.reduce((t,m,i)=>t+m.harga*(isi[i]||0),0);
   document.getElementById('keranjang').textContent = '🛒 Keranjang: ' + rupiah(total);
