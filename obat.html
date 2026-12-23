@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Belanja Pasar - Pasarin Koja</title>
+<meta name="theme-color" content="#f97316">
+<style>
+body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:16px}
+.c{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+h1{font-size:22px}
+button{padding:12px;border:0;border-radius:12px;background:#ffedd5;font-size:15px;margin:4px 2px}
+button.kirim{width:100%;padding:16px;background:#f97316;color:#fff;font-size:17px;font-weight:bold}
+input,textarea,select{width:100%;box-sizing:border-box;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
+.kecil{color:#666;font-size:14px}
+</style></head><body>
+<h1>🛒 Belanja Pasar</h1>
+<div class="c">
+<b>Pencet yang mau dibeli:</b><br>
+<button onclick="t('Ayam 1 ekor')">🍗 Ayam 1 ekor</button>
+<button onclick="t('Telur 1 kg')">🥚 Telur 1 kg</button>
+<button onclick="t('Beras 5 kg')">🍚 Beras 5 kg</button>
+<button onclick="t('Cabai 1/4 kg')">🌶️ Cabai 1/4 kg</button>
+<button onclick="t('Bawang merah 1/2 kg')">🧅 Bawang merah 1/2 kg</button>
+<button onclick="t('Sayur campur 20rb')">🥬 Sayur 20rb</button><button onclick="t('Ikan kembung 1 kg')">🐟 Ikan kembung 1 kg</button>
+<button onclick="t('Daging sapi 1/2 kg')">🥩 Daging sapi 1/2 kg</button>
+<button onclick="t('Tempe 1 papan')">Tempe 1 papan</button>
+<button onclick="t('Tahu 10 biji')">Tahu 10 biji</button>
+<button onclick="t('Bawang putih 1/4 kg')">🧄 Bawang putih 1/4 kg</button>
+<button onclick="t('Tomat 1/2 kg')">🍅 Tomat 1/2 kg</button>
+<button onclick="t('Kentang 1 kg')">🥔 Kentang 1 kg</button>
+<button onclick="t('Minyak goreng 1 liter')">Minyak goreng 1 liter</button>
+<button onclick="t('Gula pasir 1 kg')">Gula pasir 1 kg</button>
+<button onclick="t('Susu kental manis 1 kaleng')">Susu 1 kaleng</button>
+<button onclick="t('Mie instan 5 bungkus')">🍜 Mie instan 5</button>
+<button onclick="t('Buah pisang 1 sisir')">🍌 Pisang 1 sisir</button>
+<textarea id="list" rows="5" placeholder="Titipan belanja... contoh: ayam 1 ekor potong 12"></textarea>
+<p class="kecil">Harga ikut pasar hari ini, dikonfirmasi admin/driver sebelum dibeli.</p>
+</div>
+<div class="c">
+<select id="pasar">
+<option>Pasar Koja Baru</option>
+<option>Pasar Rawa Badak</option>
+<option>Pasar Muncang</option>
+<option>Pasar Waru</option>
+</select>
+<input id="nama" placeholder="Nama">
+<input id="wa" placeholder="Nomor WA aktif" inputmode="tel">
+<textarea id="alamat" rows="3" placeholder="Alamat antar lengkap"></textarea>
+<button class="kirim" id="btn" onclick="kirim()">Pesan Sekarang</button>
+</div>
+<script>
+const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
+nama.value=localStorage.nama||"";
+alamat.value=localStorage.alamat||"";
+wa.value=localStorage.wa||"";
+function t(x){list.value+=(list.value?"\n":"")+x;}
+async function kirim(){
+ if(!list.value)return alert("Isi dulu titipannya");
+ if(!nama.value||!alamat.value||!wa.value)return alert("Nama, WA, alamat isi dulu ya");
+ localStorage.nama=nama.value;
+ localStorage.alamat=alamat.value;
+ localStorage.wa=wa.value;
+ btn.disabled=true;btn.textContent="Mengirim...";
+ try{
+  let r=await fetch(DB+"/orders.json",{
+   method:"POST",
+   body:JSON.stringify({
+    nama:nama.value,wa:wa.value,alamat:alamat.value,
+    belanja:list.value,pasar:pasar.value,
+    status:"baru",total:0,waktu:Date.now()
+   })
+  });
+  if(!r.ok)throw 0;
+  alert("Order masuk! Driver lagi dicariin, ditunggu ya 🙏");
+  list.value="";
+ }catch(e){alert("Gagal kirim, cek internet terus coba lagi");}
+ btn.disabled=false;btn.textContent="Pesan Sekarang";
+}
+</script><section style="padding:20px;font-family:sans-serif;line-height:1.6">
+<h2>Tentang Pasarin</h2>
+<p>Pasarin adalah layanan pesan antar makanan dan kebutuhan harian di Koja, Jakarta Utara. Harga produk tertera jelas sebelum pembayaran.</p>
+<h3>Kontak Kami</h3>
+<p>WhatsApp: Chat admin Pasarin<br>Alamat: Koja, Jakarta Utara</p>
+<h3>Syarat & Ketentuan</h3>
+<p>Pesanan diproses setelah pembayaran berhasil. Estimasi pengantaran 30-60 menit.</p>
+<h3>Kebijakan Refund</h3>
+<p>Jika pesanan dibatalkan sebelum diproses, atau pembayaran berhasil tapi pesanan tidak terkirim, dana dikembalikan 100% ke metode pembayaran asal maksimal 3 hari kerja.</p>
+<h3>Kebijakan Privasi</h3>
+<p>Data nama, nomor HP, dan alamat hanya digunakan untuk pengantaran pesanan Pasarin.</p>
+</section></body></html>
