@@ -1,79 +1,50 @@
-<!DOCTYPE html>
-<html lang="id"><head>
+ <!DOCTYPE html>
+<html lang="id">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Belanja Pasar - Pasarin Koja</title>
-<meta name="theme-color" content="#f97316">
+<title>Admin Pasarin</title>
 <style>
-body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:16px}
-.c{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
-h1{font-size:22px}
-button{padding:12px;border:0;border-radius:12px;background:#ffedd5;font-size:15px;margin:4px 2px}
-button.kirim{width:100%;padding:16px;background:#f97316;color:#fff;font-size:17px;font-weight:bold}
-input,textarea,select{width:100%;box-sizing:border-box;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
-.kecil{color:#666;font-size:14px}
-</style></head><body>
-<h1>🛒 Belanja Pasar</h1>
-<div class="c">
-<b>Pencet yang mau dibeli:</b><br>
-<button onclick="t('Ayam 1 ekor')">🍗 Ayam 1 ekor</button>
-<button onclick="t('Telur 1 kg')">🥚 Telur 1 kg</button>
-<button onclick="t('Beras 5 kg')">🍚 Beras 5 kg</button>
-<button onclick="t('Cabai 1/4 kg')">🌶️ Cabai 1/4 kg</button>
-<button onclick="t('Bawang merah 1/2 kg')">🧅 Bawang merah 1/2 kg</button>
-<button onclick="t('Sayur campur 20rb')">🥬 Sayur 20rb</button>
-<textarea id="list" rows="5" placeholder="Titipan belanja... contoh: ayam 1 ekor potong 12"></textarea>
-<p class="kecil">Harga ikut pasar hari ini, dikonfirmasi admin/driver sebelum dibeli.</p>
-</div>
-<div class="c">
-<select id="pasar">
-<option>Pasar Koja Baru</option>
-<option>Pasar Rawa Badak</option>
-<option>Pasar Muncang</option>
-<option>Pasar Waru</option>
-</select>
-<input id="nama" placeholder="Nama">
-<input id="wa" placeholder="Nomor WA aktif" inputmode="tel">
-<textarea id="alamat" rows="3" placeholder="Alamat antar lengkap"></textarea>
-<button class="kirim" id="btn" onclick="kirim()">Pesan Sekarang</button>
-</div>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4;color:#222}
+header{background:#00aa5b;color:#fff;padding:20px;font-size:24px;font-weight:bold}
+main{padding:16px;max-width:700px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px #0002}
+.big{font-size:42px;font-weight:bold;color:#00aa5b}
+button{background:#00aa5b;color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;width:100%;margin-top:10px}
+button.abu{background:#555}
+a.wa{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;border-radius:12px;padding:14px;font-size:17px;margin-top:10px}
+.small{color:#555;line-height:1.6;word-break:break-word}
+.status{display:inline-block;background:#e6f7ee;color:#008a4b;padding:5px 10px;border-radius:20px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>Admin Pasarin</header>
+<main>
+<div class="card"><div class="big" id="jumlah">0</div><div>Orderan masuk</div><p class="small" id="info">Memuat orderan...</p></div>
+<div id="list"></div>
+<button onclick="muat()">🔄 Muat Ulang Orderan</button>
+<button class="abu" onclick="bunyi('Halo Mang, admin Pasarin siap. Ada orderan masuk')">🔊 Tes Suara Admin</button>
+</main>
 <script>
-const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
-nama.value=localStorage.nama||"";
-alamat.value=localStorage.alamat||"";
-wa.value=localStorage.wa||"";
-function t(x){list.value+=(list.value?"\n":"")+x;}
-async function kirim(){
- if(!list.value)return alert("Isi dulu titipannya");
- if(!nama.value||!alamat.value||!wa.value)return alert("Nama, WA, alamat isi dulu ya");
- localStorage.nama=nama.value;
- localStorage.alamat=alamat.value;
- localStorage.wa=wa.value;
- btn.disabled=true;btn.textContent="Mengirim...";
+var DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
+var terakhir=-1;
+function bunyi(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='id-ID';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function aman(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+async function muat(){
  try{
-  let r=await fetch(DB+"/orders.json",{
-   method:"POST",
-   body:JSON.stringify({
-    nama:nama.value,wa:wa.value,alamat:alamat.value,
-    belanja:list.value,pasar:pasar.value,
-    status:"baru",total:0,waktu:Date.now()
-   })
-  });
-  if(!r.ok)throw 0;
-  alert("Order masuk! Driver lagi dicariin, ditunggu ya 🙏");
-  list.value="";
- }catch(e){alert("Gagal kirim, cek internet terus coba lagi");}
- btn.disabled=false;btn.textContent="Pesan Sekarang";
+  var r=await fetch(DB+"/orders.json?t="+Date.now());var d=await r.json();
+  var data=d?Object.values(d).reverse():[];
+  document.getElementById('jumlah').textContent=data.length;
+  document.getElementById('info').textContent=data.length?'Orderan terbaru paling atas':'Belum ada orderan';
+  if(terakhir>=0&&data.length>terakhir)bunyi('Ada orderan masuk');
+  terakhir=data.length;
+  document.getElementById('list').innerHTML=data.map(function(o,i){
+   var hp=String(o.wa||'').replace(/\D/g,'');if(hp.charAt(0)==='0')hp='62'+hp.slice(1);
+   return '<div class="card"><h3>'+aman(o.nama||'Pembeli')+'</h3><span class="status">'+aman(o.status||'baru')+'</span><p class="small">'+aman(o.items||'')+'<br>'+aman(o.alamat||'')+'</p>'+(o.total?'<p><b>Total: Rp'+Number(o.total).toLocaleString('id-ID')+'</b></p>':'')+(hp?'<a class="wa" href="https://wa.me/'+hp+'">Chat WA Pembeli</a>':'')+'</div>';
+  }).join('');
+ }catch(e){document.getElementById('info').textContent='Gagal memuat, cek internet terus muat ulang'}
 }
-</script><section style="padding:20px;font-family:sans-serif;line-height:1.6">
-<h2>Tentang Pasarin</h2>
-<p>Pasarin adalah layanan pesan antar makanan dan kebutuhan harian di Koja, Jakarta Utara. Harga produk tertera jelas sebelum pembayaran.</p>
-<h3>Kontak Kami</h3>
-<p>WhatsApp: Chat admin Pasarin<br>Alamat: Koja, Jakarta Utara</p>
-<h3>Syarat & Ketentuan</h3>
-<p>Pesanan diproses setelah pembayaran berhasil. Estimasi pengantaran 30-60 menit.</p>
-<h3>Kebijakan Refund</h3>
-<p>Jika pesanan dibatalkan sebelum diproses, atau pembayaran berhasil tapi pesanan tidak terkirim, dana dikembalikan 100% ke metode pembayaran asal maksimal 3 hari kerja.</p>
-<h3>Kebijakan Privasi</h3>
-<p>Data nama, nomor HP, dan alamat hanya digunakan untuk pengantaran pesanan Pasarin.</p>
-</section></body></html>
+muat();setInterval(muat,10000);
+</script>
+</body>
+</html>
