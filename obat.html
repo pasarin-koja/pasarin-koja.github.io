@@ -22,31 +22,31 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:13px;margin:6px 0
 <button onclick="t('Cabai 1/4 kg')">🌶️ Cabai 1/4 kg</button>
 <button onclick="t('Bawang merah 1/2 kg')">🧅 Bawang merah 1/2 kg</button>
 <button onclick="t('Sayur campur 20rb')">🥬 Sayur 20rb</button><button onclick="t('Ikan kembung 1 kg')">🐟 Ikan kembung 1 kg</button>
-<button onclick="t('Daging sapi 1/2 kg')">🥩 Daging sapi 1/2 kg</button>
-<button onclick="t('Tempe 1 papan')">Tempe 1 papan</button>
-<button onclick="t('Tahu 10 biji')">Tahu 10 biji</button>
-<button onclick="t('Bawang putih 1/4 kg')">🧄 Bawang putih 1/4 kg</button>
-<button onclick="t('Tomat 1/2 kg')">🍅 Tomat 1/2 kg</button>
-<button onclick="t('Kentang 1 kg')">🥔 Kentang 1 kg</button>
-<button onclick="t('Minyak goreng 1 liter')">Minyak goreng 1 liter</button>
-<button onclick="t('Gula pasir 1 kg')">Gula pasir 1 kg</button>
-<button onclick="t('Susu kental manis 1 kaleng')">Susu 1 kaleng</button>
-<button onclick="t('Mie instan 5 bungkus')">🍜 Mie instan 5</button>
-<button onclick="t('Buah pisang 1 sisir')">🍌 Pisang 1 sisir</button>
-<textarea id="list" rows="5" placeholder="Titipan belanja... contoh: ayam 1 ekor potong 12"></textarea>
-<p class="kecil">Harga ikut pasar hari ini, dikonfirmasi admin/driver sebelum dibeli.</p>
+<button onclick="t('Paracetamol 1 strip')">💊 Paracetamol</button>
+<button onclick="t('Obat flu 1 strip')">🤧 Obat flu</button>
+<button onclick="t('Obat batuk 1 botol')">🍯 Obat batuk</button>
+<button onclick="t('Vitamin C 1 strip')">🍋 Vitamin C</button>
+<button onclick="t('Minyak kayu putih 1 botol')">🧴 Minyak kayu putih</button>
+<button onclick="t('Plester luka 1 pak')">🩹 Plester</button>
+<textarea id="list" rows="5" placeholder="Contoh: Paracetamol 1 strip, obat batuk 1 botol"></textarea>
+<p>*Kalau pakai resep, fotonya yang jelas ya</p>
 </div>
 <div class="c">
 <select id="pasar">
-<option>Pasar Koja Baru</option>
-<option>Pasar Rawa Badak</option>
-<option>Pasar Muncang</option>
-<option>Pasar Waru</option>
+<label>Pilih Apotek</label>
+<select id="pasar">
+<option>Apotek Terdekat</option>
+<option>Kimia Farma</option>
+<option>K24</option>
+<option>Guardian</option>
+<option>Atau apotek terdekat lainnya</option>
 </select>
 <input id="nama" placeholder="Nama">
 <input id="wa" placeholder="Nomor WA aktif" inputmode="tel">
 <textarea id="alamat" rows="3" placeholder="Alamat antar lengkap"></textarea>
-<button class="kirim" id="btn" onclick="kirim()">Pesan Sekarang</button>
+<label>Foto resep (kalau ada)</label>
+<input type="file" id="foto" accept="image/*">
+ <button class="kirim" id="btn" onclick="kirim()">Pesan Sekarang</button>
 </div>
 <script>
 const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -55,21 +55,16 @@ alamat.value=localStorage.alamat||"";
 wa.value=localStorage.wa||"";
 function t(x){list.value+=(list.value?"\n":"")+x;}
 async function kirim(){
- if(!list.value)return alert("Isi dulu titipannya");
- if(!nama.value||!alamat.value||!wa.value)return alert("Nama, WA, alamat isi dulu ya");
- localStorage.nama=nama.value;
- localStorage.alamat=alamat.value;
- localStorage.wa=wa.value;
- btn.disabled=true;btn.textContent="Mengirim...";
- try{
-  let r=await fetch(DB+"/orders.json",{
-   method:"POST",
-   body:JSON.stringify({
-    nama:nama.value,wa:wa.value,alamat:alamat.value,
-    belanja:list.value,pasar:pasar.value,
-    status:"baru",total:0,waktu:Date.now()
-   })
-  });
+let f=foto.files[0];
+if(!list.value&&!f)return alert("Isi dulu titipannya atau foto resepnya");
+let foto64="";
+if(f){foto64=await new Promise(r=>{let i=new Image();i.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,800/i.width);c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.7))};i.src=URL.createObjectURL(f)})}
+btn.disabled=true;btn.textContent="Mengirim...";
+localStorage.nama=nama.value;localStorage.alamat=alamat.value;localStorage.wa=wa.value;
+let data={layanan:"Obat",nama:nama.value,wa:wa.value,alamat:alamat.value,pasar:pasar.value,list:list.value,foto:foto64,ongkir:10000,total:10000,status:"Baru",waktu:Date.now()};
+let res=await fetch(DB+"/pesanan.json",{method:"POST",body:JSON.stringify(data)});
+if(res.ok){document.body.innerHTML="<div class=card><h2>✅ Pesanan masuk!</h2><p>Kurir akan menghubungi via WA ya.</p></div>"}else{alert("Gagal, coba lagi");btn.disabled=false;btn.textContent="Pesan Sekarang"}
+}
   if(!r.ok)throw 0;
   alert("Order masuk! Driver lagi dicariin, ditunggu ya 🙏");
   list.value="";
