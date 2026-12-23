@@ -44,7 +44,7 @@ function bunyi(teks){
 // tombol suara nyala/mati
 const btnSuara = document.createElement('button');
 btnSuara.textContent = '🔊 Suara: Nyala';
-btnSuara.style.cssText = 'position:fixed;top:10px;right:10px;z-index:9999;background:#ff9800;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-size:16px';
+btnSuara.style.cssText = 'position:fixed;bottom:10px;right:10px;z-index:9999;background:#ff9800;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-size:16px';
 btnSuara.onclick = () => {
   suaraNyala = !suaraNyala;
   btnSuara.textContent = suaraNyala ? '🔊 Suara: Nyala' : '🔇 Suara: Mati';
