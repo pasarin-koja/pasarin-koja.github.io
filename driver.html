@@ -1,61 +1,11 @@
-<!DOCTYPE html><html lang="id"><head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pasarin Driver</title>
-<meta name="theme-color" content="#f97316">
-<style>
-body{font-family:Arial;background:#fff7ed;margin:0;padding:16px}
-.c{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
-button{width:100%;padding:15px;border:0;border-radius:12px;background:#f97316;color:#fff;font-size:16px;font-weight:bold;margin-top:8px}
-.off{background:#6b7280}.hijau{background:#22c55e}.biru{background:#2563eb}
-.kecil{color:#666;font-size:14px}
-iframe{width:100%;height:260px;border:0;border-radius:16px;margin-bottom:12px;display:none}
-</style></head><body>
-<div class="c"><h2>🛵 Pasarin Driver</h2>
-<p class="kecil" id="st">Offline</p>
-<button id="btn" onclick="toggle()">Mulai Online</button></div>
-<iframe id="map"></iframe>
-<div id="orders"></div>
-<script>
-const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
-let on=localStorage.online=="1",lama=new Set(JSON.parse(localStorage.lama||"[]")),awal=1,ac;
-function bunyi(){try{ac=ac||new AudioContext();[0,400,800].forEach(d=>{let o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.3;o.start(ac.currentTime+d/1000);o.stop(ac.currentTime+d/1000+.3)})}catch(e){}navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}
-function gps(){if(!on){map.style.display="none";return}navigator.geolocation.getCurrentPosition(p=>{map.src="https://maps.google.com/maps?q="+p.coords.latitude+","+p.coords.longitude+"&z=16&output=embed";map.style.display="block"},()=>{})}
-function render(){st.textContent=on?"🟢 Online, nunggu order...":"⚪ Offline";btn.textContent=on?"Matikan / Offline":"Mulai Online";btn.className=on?"off":"";if(!on)orders.innerHTML="";gps()}
-function toggle(){on=!on;localStorage.online=on?"1":"0";if(on)bunyi();render();load()}
-async function ubah(id,s){await fetch(DB+"/orders/"+id+".json",{method:"PATCH",body:JSON.stringify({status:s})});load()}
-async function load(){if(!on)return;try{let d=await(await fetch(DB+"/orders.json")).json(),h="",baru=0;if(d)Object.entries(d).reverse().forEach(([id,o])=>{if(o.status=="selesai")return;if((!o.status||o.status=="baru")&&!lama.has(id)){lama.add(id);if(!awal)baru=1}let wa=(o.wa||"").replace(/\D/g,"").replace(/^0/,"62");h+=`<div class="c"><b>${o.nama||"Customer"}</b><br><span class="kecil">${o.alamat||""}</span><br><br>🛒 ${o.belanja||"-"}<br>🏪 ${o.pasar||""}<br>📱 ${o.wa||"-"}<br><span class="kecil">Status: ${o.status||"baru"}</span><button class="biru" onclick="open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent('${(o.alamat||"").replace(/'/g,"")}'))">🧭 Navigasi</button><button class="hijau" onclick="open('https://wa.me/${wa}')">💬 WA Customer</button>${!o.status||o.status=="baru"?`<button class="hijau" onclick="ubah('${id}','diambil')">Ambil Order</button>`:`<button onclick="ubah('${id}','selesai')">Selesai Antar</button>`}</div>`});localStorage.lama=JSON.stringify([...lama]);if(baru)bunyi();awal=0;orders.innerHTML=h||'<div class="c">Belum ada order masuk mang...</div>'}catch(e){}}
-render();load();setInterval(load,5000);
-</script><script>
-bunyi=function(){
-try{
-speechSynthesis.cancel();
-for(let i=0;i<3;i++){
-let s=new SpeechSynthesisUtterance("Order Pasarin! Order Pasarin!");
-s.lang="id-ID";s.rate=.9;s.pitch=1.1;s.volume=1;
-speechSynthesis.speak(s);
-}
-}catch(e){}
-navigator.vibrate&&navigator.vibrate([500,200,500,200,800]);
-};
-</script><script>
-document.addEventListener("click",function(e){
-let t=e.target.closest("button,a");
-if(!t||!/Navigasi/.test(t.innerText))return;
-e.preventDefault();e.stopPropagation();
-let txt=document.body.innerText;
-let m=txt.match(/📍\s*([^\n]+)/);
-let tujuan=m?m[1]:"Koja, Jakarta Utara";
-location.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(tujuan);
-},true);
-</script><script>
-document.addEventListener("click",function(e){
-let t=e.target.closest("button,a");
-if(!t||!/WhatsApp/.test(t.innerText))return;
-e.preventDefault();e.stopPropagation();
-let m=document.body.innerText.replace(/[\s-]/g,"").match(/(08\d{8,13})/);
-if(!m){alert("Nomor customer gak ketemu");return;}
-let no="62"+m[1].slice(1);
-location.href="https://wa.me/"+no+"?text="+encodeURIComponent("Halo, ini driver Pasarin. Ordernya lagi saya antar ya.");
-},true);
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasarin Driver</title><style>*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#fff7ed}header{background:#f97316;color:#fff;padding:18px;font-size:22px;font-weight:bold}main{padding:16px;max-width:700px;margin:auto}.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0}input,button{width:100%;padding:15px;font-size:17px;border-radius:12px;margin:7px 0}input{border:1px solid #bbb}button{background:#f97316;color:#fff;border:0;font-weight:bold}.hijau{background:#00aa5b}.abu{background:#555}a{display:block;text-align:center;background:#25d366;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:bold;margin:7px 0}</style></head><body><header>🛵 Pasarin Driver</header><main>
+<div class="card" id="login"><h2>Masuk Driver</h2><p>Wahyu - Koja</p><input id="otp" inputmode="numeric" placeholder="OTP 6 angka dari Admin"><button onclick="masuk()">MASUK</button></div>
+<div id="panel" style="display:none"><div class="card"><h2>Halo Wahyu</h2><p id="st">Offline</p><button id="btn" class="hijau" onclick="toggle()">MULAI ONLINE</button></div><div class="card"><h2>Orderan</h2><div id="orders">Memuat...</div></div></div>
+</main><script>
+const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app",HP="087886026120";let online=false,watch=null;
+async function masuk(){let r=await fetch(DB+"/drivers/"+HP+".json");let d=await r.json();if(d&&d.aktif&&document.getElementById('otp').value===d.otp){login.style.display='none';panel.style.display='block';muat();setInterval(muat,5000)}else alert('OTP salah brow')}
+async function toggle(){online=!online;await fetch(DB+"/drivers/"+HP+".json",{method:"PATCH",body:JSON.stringify({online:online})});st.textContent=online?"Online, lokasi nyala":"Offline";btn.textContent=online?"STOP OFFLINE":"MULAI ONLINE";btn.className=online?"abu":"hijau";if(online){watch=navigator.geolocation.watchPosition(p=>{fetch(DB+"/drivers/"+HP+".json",{method:"PATCH",body:JSON.stringify({lat:p.coords.latitude,lng:p.coords.longitude,updated:Date.now()})})},()=>alert('Izinkan lokasi ya'),{enableHighAccuracy:true})}else if(watch)navigator.geolocation.clearWatch(watch)}
+async function muat(){let r=await fetch(DB+"/orders.json");let d=await r.json()||{};let h="";Object.entries(d).reverse().forEach(([id,o])=>{if(o.status==="selesai")return;let wa=(o.hp||"").replace(/^0/,"62");h+=`<div class="card"><b>${o.nama||'-'}</b><br>${o.hp||''}<br>${o.alamat||''}<br><br>${o.pesanan||''}<br><br>Status: <b>${o.status||'baru'}</b> ${o.driver?'oleh '+o.driver:''}<br>${wa?`<a target="_blank" href="https://wa.me/${wa}">CHAT PEMBELI</a>`:''}${!o.driver?`<button onclick="ambil('${id}')">AMBIL ORDERAN</button>`:o.driver==="Wahyu"?`<button class="hijau" onclick="selesai('${id}')">SELESAI ANTAR</button>`:''}</div>`});orders.innerHTML=h||"Belum ada orderan"}
+async function ambil(id){await fetch(DB+"/orders/"+id+".json",{method:"PATCH",body:JSON.stringify({status:"diambil",driver:"Wahyu"})});muat()}
+async function selesai(id){await fetch(DB+"/orders/"+id+".json",{method:"PATCH",body:JSON.stringify({status:"selesai"})});muat()}
 </script></body></html>
