@@ -1,9 +1,36 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pasarin Koja</title></head>
-<body style="font-family:sans-serif;text-align:center;padding:40px;background:#f4f6f5">
-<h1 style="color:#00aa5b">🛵 Pasarin Koja</h1>
-<p>Anter makanan & belanjaan se-Koja</p>
-<a href="admin.html" style="display:block;background:#00aa5b;color:#fff;padding:16px;border-radius:12px;text-decoration:none;font-weight:bold;margin:20px 0">👑 Masuk Admin Owner</a>
-</body></html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PASARIN KOJA</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5;text-align:center}
+h1{background:#0a7a42;color:#fff;margin:0;padding:18px}
+#lokasi{padding:12px;font-weight:bold;color:#0a7a42}
+a.tombol{display:block;margin:12px;padding:24px;background:#fff;color:#000;text-decoration:none;font-size:23px;font-weight:bold;border-radius:14px;box-shadow:0 2px 6px #ccc}
+p{color:#555}
+</style>
+</head>
+<body>
+<h1>PASARIN KOJA</h1>
+<div id="lokasi">Mendeteksi lokasi kamu...</div>
+
+<a class="tombol" href="belanja.html">🛒 Belanja Pasar</a>
+<a class="tombol" href="makanan.html">🍛 Makanan</a>
+<a class="tombol" href="obat.html">💊 Obat</a>
+<a class="tombol" href="sekolah.html">🎒 Anterin Anak Sekolah</a>
+
+<p>Ongkir paling murah Rp8.000<br>Naik Rp3.000 tiap tambah 1 km</p>
+
+<script>
+navigator.geolocation.getCurrentPosition(function(pos){
+  localStorage.setItem('lat',pos.coords.latitude);
+  localStorage.setItem('lng',pos.coords.longitude);
+  document.getElementById('lokasi').innerText='📍 Lokasi kamu sudah terdeteksi';
+},function(){
+  document.getElementById('lokasi').innerText='Aktifkan GPS biar ongkir kehitung dari jarak';
+});
+</script>
+</body>
+</html>
