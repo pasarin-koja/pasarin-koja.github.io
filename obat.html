@@ -38,7 +38,7 @@ input,textarea,select{width:100%;box-sizing:border-box;padding:13px;margin:6px 0
 </select>
 <input id="nama" placeholder="Nama">
 <input id="wa" placeholder="Nomor WA aktif" inputmode="tel">
-<textarea id="alamat" rows="3" placeholder="Alamat antar lengkap"></textarea>
+<textarea id="alamat" rows="3" placeholder="Alamat antar lengkap"></textarea><button type="button" onclick="lokasi()">📍 Pakai lokasi saya</button>
 <label>Foto resep (kalau ada)</label>
 <input type="file" id="foto" accept="image/*">
  <button class="kirim" id="btn" onclick="kirim()">Pesan Sekarang</button>
@@ -49,7 +49,18 @@ nama.value=localStorage.nama||"";
 alamat.value=localStorage.alamat||"";
 wa.value=localStorage.wa||"";
 function t(x){list.value+=(list.value?"\n":"")+x;}
-async function kirim(){
+function lokasi(){
+  alamat.value = 'Mencari lokasi...';
+  navigator.geolocation.getCurrentPosition(async p => {
+    let lat = p.coords.latitude, lng = p.coords.longitude;
+    let link = 'https://maps.google.com/?q=' + lat + ',' + lng;
+    try {
+      let r = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng);
+      let d = await r.json();
+      alamat.value = d.display_name + ' ' + link;
+    } catch(e) { alamat.value = link; }
+  }, () => { alamat.value = ''; alert('Izinkan akses lokasi dulu ya'); });
+}async function kirim(){
 let f=foto.files[0];
 if(!list.value&&!f)return alert("Isi dulu titipannya atau foto resepnya");
 let foto64="";
@@ -60,12 +71,7 @@ let data={layanan:"Obat",nama:nama.value,wa:wa.value,alamat:alamat.value,pasar:p
 let res=await fetch(DB+"/pesanan.json",{method:"POST",body:JSON.stringify(data)});
 if(res.ok){document.body.innerHTML="<div class=card><h2>✅ Pesanan masuk!</h2><p>Kurir akan menghubungi via WA ya.</p></div>"}else{alert("Gagal, coba lagi");btn.disabled=false;btn.textContent="Pesan Sekarang"}
 }
-  if(!r.ok)throw 0;
-  alert("Order masuk! Driver lagi dicariin, ditunggu ya 🙏");
-  list.value="";
- }catch(e){alert("Gagal kirim, cek internet terus coba lagi");}
- btn.disabled=false;btn.textContent="Pesan Sekarang";
-}
+
 </script><section style="padding:20px;font-family:sans-serif;line-height:1.6">
 <h2>Tentang Pasarin</h2>
 <p>Pasarin adalah layanan pesan antar makanan dan kebutuhan harian di Koja, Jakarta Utara. Harga produk tertera jelas sebelum pembayaran.</p>
