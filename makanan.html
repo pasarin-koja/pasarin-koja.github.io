@@ -64,4 +64,37 @@ let pesan='Halo PASARIN, saya mau pesan:\n'+document.getElementById('isi').inner
 let kirim=function(){location.href='https://wa.me/6282321238801?text='+encodeURIComponent(pesan);};
 if(navigator.geolocation){navigator.geolocation.getCurrentPosition(function(p){pesan+='\nLokasi: https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;kirim();},kirim);}else{kirim();}
      }
+   </script><script>
+let suaraNyala = true;
+function bunyi(teks){
+  if(!suaraNyala) return;
+  speechSynthesis.cancel();
+  const s = new SpeechSynthesisUtterance(teks);
+  s.lang = 'id-ID'; s.rate = 0.9;
+  speechSynthesis.speak(s);
+}
+// tombol suara nyala/mati
+const btnSuara = document.createElement('button');
+btnSuara.textContent = '🔊 Suara: Nyala';
+btnSuara.style.cssText = 'position:fixed;top:10px;right:10px;z-index:9999;background:#ff9800;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-size:16px';
+btnSuara.onclick = () => {
+  suaraNyala = !suaraNyala;
+  btnSuara.textContent = suaraNyala ? '🔊 Suara: Nyala' : '🔇 Suara: Mati';
+  if(suaraNyala) bunyi('Suara nyala');
+};
+document.body.appendChild(btnSuara);
+
+// kasih speaker ke tiap item yang ada tombol Pesan
+document.querySelectorAll('button').forEach(btn => {
+  if(btn.textContent.trim() !== 'Pesan') return;
+  const baris = btn.parentElement;
+  const teks = baris.innerText.replace('Pesan','').trim()
+    .replace(/Rp([\d.]+)/, (m,n)=> n.replace(/\./g,'') + ' rupiah');
+  const spk = document.createElement('button');
+  spk.textContent = '🔊';
+  spk.style.cssText = 'background:#fff3e0;border:0;border-radius:10px;padding:8px 10px;font-size:18px;margin-right:6px';
+  spk.onclick = () => bunyi(teks);
+  btn.before(spk);
+  btn.addEventListener('click', () => bunyi(teks + ', ditambah ke keranjang'));
+});
    </script>
