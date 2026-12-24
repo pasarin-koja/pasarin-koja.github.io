@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antar Sekolah - Pasarin Koja</title>
+<style>
+body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:16px}
+.card{background:#fff;border-radius:16px;padding:20px;max-width:480px;margin:auto;box-shadow:0 2px 8px #0001}
+h1{font-size:24px;margin:0 0 4px}
+p{color:#666;margin:0 0 16px}
+label{font-weight:bold;display:block;margin-top:14px}
+input,textarea{width:100%;box-sizing:border-box;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin-top:6px}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:#f97316;color:#fff;font-size:17px;font-weight:bold;margin-top:12px}
+button.lok{background:#2563eb}
+</style></head><body>
+<div class="card">
+<h1>🎒 Antar Sekolah</h1>
+<p>Driver jemput dan antar anak ke sekolah</p>
+<label>Nama anak</label>
+<input id="anak" placeholder="Nama anak">
+<label>Sekolah tujuan</label>
+<input id="sekolah" placeholder="Nama sekolah + alamatnya">
+<label>Dijemput dari</label>
+<input id="alamat" placeholder="Alamat rumah">
+<button type="button" class="lok" onclick="lokasi()">📍 Pakai lokasi saya</button>
+<label>Jam jemput</label>
+<input id="jam" type="time">
+<label>Nomor WA orang tua</label>
+<input id="wa" inputmode="tel" placeholder="08xxxxxxxxxx">
+<label>Catatan</label>
+<textarea id="catatan" placeholder="Kelas berapa, dll (boleh kosong)"></textarea>
+<button onclick="kirim()">Pesan Sekarang</button>
+</div>
+<script>
+const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
+function lokasi(){
+  alamat.value='Mencari lokasi...';
+  navigator.geolocation.getCurrentPosition(async p=>{
+    let lat=p.coords.latitude,lng=p.coords.longitude;
+    let link='https://maps.google.com/?q='+lat+','+lng;
+    try{
+      let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng);
+      let d=await r.json();
+      alamat.value=d.display_name+' '+link;
+    }catch(e){alamat.value=link;}
+  },()=>{alamat.value='';alert('Izinkan akses lokasi dulu ya');});
+}
+async function kirim(){
+  if(!anak.value||!sekolah.value||!alamat.value||!wa.value){alert('Isi nama anak, sekolah, alamat jemput, sama WA dulu ya');return;}
+  let order={
+    nama:anak.value,
+    alamat:alamat.value,
+    wa:wa.value,
+    belanja:'🎒 Antar Sekolah: '+anak.value+' ke '+sekolah.value+(jam.value?' jam '+jam.value:'')+(catatan.value?' ('+catatan.value+')':''),
+    pasar:'Antar Sekolah',
+    total:0,
+    status:'baru',
+    waktu:Date.now()
+  };
+  await fetch(DB+'/orders.json',{method:'POST',body:JSON.stringify(order)});
+  document.body.innerHTML='<div class="card" style="text-align:center;margin-top:40px"><h1>✅ Pesanan Terkirim</h1><p>Driver akan segera menghubungi lewat WA ya</p></div>';
+}
+</script></body></html>
