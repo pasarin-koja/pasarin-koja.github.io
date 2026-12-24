@@ -22,4 +22,20 @@ setInterval(cekOrder,3000);
 setInterval(()=>{let s=document.getElementById("st");if(s&&s.textContent=="Online")s.textContent="🟢 Online";if(s&&s.textContent=="Offline")s.textContent="⚪ Offline"},500);
 </script><script>
 dering=function(){if(navigator.vibrate)navigator.vibrate([400,150,400]);let c=new(window.AudioContext||window.webkitAudioContext)();[880,880,1175,880].forEach((f,i)=>{let o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.value=0.7;o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*0.22);o.stop(c.currentTime+i*0.22+0.2)})};
+</script><div id="menuBelanja" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;padding:16px">
+<div style="background:#fff;border-radius:16px;padding:16px;max-width:420px;margin:40px auto;font-family:sans-serif">
+<h3 style="margin:0 0 12px">🧾 Catat Belanja</h3>
+<div id="daftarBelanja"></div>
+<button onclick="tambahBaris()" style="width:100%;padding:10px;margin:8px 0;border:1px dashed #16a34a;background:#f0fdf4;color:#16a34a;border-radius:10px;font-weight:bold">+ Tambah Barang</button>
+<div style="display:flex;justify-content:space-between;margin:6px 0"><span>Ongkir</span><input id="ongkirBelanja" type="number" value="10000" oninput="hitungBelanja()" style="width:110px;text-align:right;padding:6px;border:1px solid #ddd;border-radius:8px"></div>
+<div style="display:flex;justify-content:space-between;font-weight:bold;font-size:18px;margin:10px 0"><span>Total Bayar</span><span id="totalBelanja">Rp10.000</span></div>
+<button onclick="kirimBelanja()" style="width:100%;padding:14px;background:#16a34a;color:#fff;border:0;border-radius:12px;font-weight:bold;font-size:16px">KIRIM KE CUSTOMER</button>
+<button onclick="document.getElementById('menuBelanja').style.display='none'" style="width:100%;padding:10px;background:none;border:0;color:#666">Tutup</button>
+</div></div>
+<button onclick="bukaBelanja()" style="position:fixed;right:16px;bottom:90px;z-index:9998;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.25)">🧾 Catat Belanja</button>
+<script>
+function bukaBelanja(){document.getElementById('menuBelanja').style.display='block';if(!document.querySelector('.barisBelanja')){tambahBaris('Ayam 1 ekor');tambahBaris('Telur 1 kg');tambahBaris('Cabai 1/4 kg')}}
+function tambahBaris(nama=''){let d=document.createElement('div');d.className='barisBelanja';d.style.cssText='display:flex;gap:8px;margin:6px 0';d.innerHTML=`<input value="${nama}" placeholder="Nama barang" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px"><input type="number" placeholder="Harga" oninput="hitungBelanja()" style="width:110px;text-align:right;padding:8px;border:1px solid #ddd;border-radius:8px">`;document.getElementById('daftarBelanja').appendChild(d)}
+function hitungBelanja(){let t=+document.getElementById('ongkirBelanja').value||0;document.querySelectorAll('.barisBelanja input[type=number]').forEach(i=>t+=+i.value||0);document.getElementById('totalBelanja').textContent='Rp'+t.toLocaleString('id-ID');return t}
+function kirimBelanja(){alert('Total Rp'+hitungBelanja().toLocaleString('id-ID')+' siap dikirim ke customer')}
 </script>
