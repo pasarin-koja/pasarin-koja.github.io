@@ -247,4 +247,14 @@ else{udahAda[tulisan]=1;}
 new MutationObserver(bersihinDobelan).observe(document.body,{childList:true,subtree:true});
 setInterval(bersihinDobelan,300);
 bersihinDobelan();
+</script><style>
+.leaflet-container{display:block!important;height:220px!important}
+</style>
+<script>
+setInterval(()=>{
+let udahAmbil=/MAP KE CUSTOMER|Status:\s*Diambil/i.test(document.body.innerText);
+document.querySelectorAll('.leaflet-container').forEach(peta=>{
+peta.style.setProperty('display',udahAmbil?'none':'block','important');
+});
+},300);
 </script>
