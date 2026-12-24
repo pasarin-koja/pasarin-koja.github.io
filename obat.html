@@ -93,4 +93,10 @@ document.querySelectorAll('h1,h2,h3,p,div').forEach(el=>{
 if(el.children.length===0&&/tabel harga|daftar harga/i.test(el.innerText||''))el.style.setProperty('display','block','important');
 });
 },500);
+</script><script>
+setInterval(()=>{
+document.querySelectorAll('div').forEach(d=>{
+if(d.innerText&&d.innerText.includes('💊 Tabel Harga Obat'))d.style.setProperty('display','none','important');
+});
+},500);
 </script>
