@@ -128,4 +128,21 @@ try{let d=JSON.parse(o.body);let m=(d.alamat||'').match(/q=([-\d.]+,[-\d.]+)/);i
 }
 return fetchAsli(u,o);
 };
+</script><script>
+setInterval(()=>{
+let jalan=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let n;
+while(n=jalan.nextNode()){
+let m=n.nodeValue.match(/Warung:\s*(.+)/);
+if(m&&n.parentElement&&!n.parentElement.dataset.warung){
+n.parentElement.dataset.warung='1';
+let a=document.createElement('a');
+a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(m[1].trim()+', Koja, Jakarta Utara');
+a.target='_blank';
+a.textContent='🧭 Ke Warung';
+a.style.cssText='display:block;background:#f59e0b;color:#fff;text-align:center;padding:10px;border-radius:8px;margin:8px 0;font-weight:bold;text-decoration:none';
+n.parentElement.after(a);
+}
+}
+},1000);
 </script>
