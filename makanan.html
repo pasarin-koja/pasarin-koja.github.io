@@ -145,4 +145,29 @@ n.parentElement.after(a);
 }
 }
 },1000);
+</script><script>
+document.addEventListener('click',e=>{
+let t=e.target.closest('button,a,div');
+if(!t||!/pakai lokasi saya/i.test(t.innerText||''))return;
+e.preventDefault();e.stopPropagation();
+t.innerText='📍 Nyari GPS akurat...';
+let terbaik=null;
+let pantau=navigator.geolocation.watchPosition(p=>{
+if(!terbaik||p.coords.accuracy<terbaik.coords.accuracy)terbaik=p;
+t.innerText='📍 Akurasi '+Math.round(p.coords.accuracy)+' meter...';
+if(p.coords.accuracy<=50){
+navigator.geolocation.clearWatch(pantau);
+let titik=p.coords.latitude+','+p.coords.longitude;
+document.querySelectorAll('textarea,input').forEach(f=>{
+if(/alamat/i.test(f.placeholder||'')||/-?\d+\.\d+\s*,\s*-?\d+\.\d+/.test(f.value)){
+f.value=f.value.replace(/-?\d+\.\d+\s*,\s*-?\d+\.\d+/g,'').trim();
+f.value=(f.value+'\nKoordinat: '+titik).trim();
+}
+});
+t.innerText='✅ Lokasi Akurat '+Math.round(p.coords.accuracy)+' meter';
+}
+},()=>{navigator.geolocation.clearWatch(pantau);alert('GPS belum dapet, aktifin lokasi akurat ya');},
+{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+setTimeout(()=>navigator.geolocation.clearWatch(pantau),20000);
+},true);
 </script>
