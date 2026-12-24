@@ -170,4 +170,29 @@ t.innerText='✅ Lokasi Akurat '+Math.round(p.coords.accuracy)+' meter';
 {enableHighAccuracy:true,maximumAge:0,timeout:20000});
 setTimeout(()=>navigator.geolocation.clearWatch(pantau),20000);
 },true);
+</script><script>
+setInterval(()=>{
+let tombol=[...document.querySelectorAll('button,a,div')].find(t=>
+/pakai lokasi saya|nyari gps|lokasi akurat/i.test(t.innerText||'')&&
+t.innerText.trim().length<40);
+if(!tombol||tombol.dataset.nempel)return;
+tombol.dataset.nempel=1;
+tombol.style.cssText+=';position:fixed;top:0;left:0;right:0;z-index:9999;margin:0;border-radius:0;padding:14px;font-size:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+document.body.style.paddingTop='60px';
+},300);
+
+document.addEventListener('click',e=>{
+let t=e.target.closest('button,a,div');
+if(!t)return;
+let tulisan=(t.innerText||'').trim();
+if(/pakai lokasi saya|nyari gps|lokasi akurat/i.test(tulisan))return;
+if(/pesan|checkout|order sekarang|kirim pesanan/i.test(tulisan)&&tulisan.length<40){
+let lokasi=[...document.querySelectorAll('button,a,div')].some(x=>/✅\s*lokasi akurat/i.test(x.innerText||''));
+if(!lokasi){
+e.preventDefault();e.stopPropagation();
+window.scrollTo({top:0,behavior:'smooth'});
+alert('Pencet tombol Pakai Lokasi Saya di paling atas dulu ya, tunggu sampe Lokasi Akurat');
+}
+}
+},true);
 </script>
