@@ -227,4 +227,24 @@ b.style.cssText='width:100%;padding:16px;margin:0 0 12px;border:0;border-radius:
 t.parentElement.insertBefore(b,t);
 });
 },800);
+</script><style>
+.leaflet-container{height:220px!important;transition:none!important}
+.leaflet-tile,.leaflet-marker-icon{transition:none!important;animation:none!important}
+</style>
+<script>
+function bersihinDobelan(){
+let kartuTerakhir=null,udahAda={};
+document.querySelectorAll('a,button').forEach(t=>{
+let tulisan=(t.innerText||'').trim().toUpperCase();
+if(!/MAP KE WARUNG|MAP KE CUSTOMER/.test(tulisan))return;
+let kartu=t;
+while(kartu&&!(kartu.innerText||'').includes('Belanja:'))kartu=kartu.parentElement;
+if(kartu!==kartuTerakhir){kartuTerakhir=kartu;udahAda={};}
+if(udahAda[tulisan]){t.remove();}
+else{udahAda[tulisan]=1;}
+});
+}
+new MutationObserver(bersihinDobelan).observe(document.body,{childList:true,subtree:true});
+setInterval(bersihinDobelan,300);
+bersihinDobelan();
 </script>
