@@ -20,4 +20,6 @@ function tolak(){ditolak.push(tawar);localStorage.ditolak=JSON.stringify(ditolak
 setInterval(cekOrder,3000);
 </script><script>
 setInterval(()=>{let s=document.getElementById("st");if(s&&s.textContent=="Online")s.textContent="🟢 Online";if(s&&s.textContent=="Offline")s.textContent="⚪ Offline"},500);
+</script><script>
+dering=function(){if(navigator.vibrate)navigator.vibrate([400,150,400]);let c=new(window.AudioContext||window.webkitAudioContext)();[880,880,1175,880].forEach((f,i)=>{let o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.value=0.7;o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*0.22);o.stop(c.currentTime+i*0.22+0.2)})};
 </script>
