@@ -116,4 +116,60 @@ alert('Tabel harga terkirim ke customer');
 };
 kartu.appendChild(b);
 },1000);
+</script><script>
+async function ambilDb(){
+let kode=await (await fetch('makanan.html')).text();
+return (kode.match(/https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)/i)||[])[0];
+}
+document.addEventListener('click',async e=>{
+let t=e.target.closest('button,a');
+if(!t)return;
+let kartu=t;
+while(kartu&&!(kartu.innerText||'').includes('📍'))kartu=kartu.parentElement;
+let teks=kartu?kartu.innerText:'';
+let alamat=(teks.split('📍')[1]||'').split('\n')[0].trim();
+if(/rute/i.test(t.innerText)){
+e.preventDefault();e.stopPropagation();
+window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((alamat||'Koja')+', Koja, Jakarta Utara'));
+return;
+}
+if(/tulis tabel harga/i.test(t.innerText)){
+e.preventDefault();e.stopPropagation();
+let isian=prompt('Tulis per baris, contoh:\nParacetamol=15000\nVitamin=20000');
+if(!isian)return;
+let baris=isian.split('\n').filter(x=>x.includes('='));
+let totalBelanja=0,tabel='🧾 *TABEL HARGA OBAT*\n';
+baris.forEach(x=>{
+let p=x.split('='),harga=parseInt(p[1].replace(/\D/g,''))||0;
+totalBelanja+=harga;
+tabel+=p[0].trim()+' : Rp'+harga.toLocaleString('id-ID')+'\n';
+});
+let ongkir=10000,total=totalBelanja+ongkir;
+tabel+='Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'\n*TOTAL : Rp'+total.toLocaleString('id-ID')+'*';
+let hp=(teks.match(/08\d{8,13}/)||[])[0]||'';
+let db=await ambilDb();
+if(db&&hp){
+let semua=await (await fetch(db+'/orders.json')).json();
+for(let id in semua){
+if(semua[id].hp===hp&&semua[id].jenis==='Obat'){
+await fetch(db+'/orders/'+id+'.json',{method:'PATCH',body:JSON.stringify({tabelHarga:tabel,totalBelanja:totalBelanja,ongkir:ongkir,total:total})});
+}
+}
+}
+if(hp)window.open('https://wa.me/62'+hp.slice(1)+'?text='+encodeURIComponent(tabel));
+else alert(tabel);
+}
+},true);
+setInterval(()=>{
+document.querySelectorAll('div').forEach(k=>{
+let teks=k.innerText||'';
+if(/obat/i.test(teks)&&teks.includes('📍')&&teks.length<600&&!k.querySelector('.btn-tabel-harga')){
+let b=document.createElement('button');
+b.className='btn-tabel-harga';
+b.innerText='🧾 TULIS TABEL HARGA';
+b.style.cssText='width:100%;padding:14px;margin-top:10px;border:0;border-radius:12px;background:#16a34a;color:white;font-weight:bold;font-size:16px';
+k.appendChild(b);
+}
+});
+},1000);
 </script>
