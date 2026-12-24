@@ -53,4 +53,25 @@ if(el&&el.innerText&&el.innerText.includes('Customer Makanan')&&el.innerText.len
 }
 }});
 },500);
+</script><script>
+setInterval(()=>{
+let kartu=[...document.querySelectorAll('div')].filter(d=>{
+let t=d.innerText||'';
+return t.includes('Alamat antar:')&&t.includes('Warung:')&&!d.querySelector('.btnMap');
+}).sort((a,b)=>a.innerText.length-b.innerText.length)[0];
+if(!kartu)return;
+let t=kartu.innerText;
+let koor=t.match(/(-?\d+\.\d+,\d+\.\d+)/);
+let war=t.match(/Warung:\s*([^\n]+)/);
+function tombol(teks,tujuan,warna){
+let a=document.createElement('a');
+a.className='btnMap';
+a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(tujuan);
+a.target='_blank';a.textContent=teks;
+a.style.cssText='display:block;background:'+warna+';color:#fff;text-align:center;padding:12px;border-radius:8px;margin:8px 0;font-weight:bold;text-decoration:none';
+kartu.appendChild(a);
+}
+if(war)tombol('🧭 MAP KE WARUNG',war[1].trim()+', Koja, Jakarta Utara','#f59e0b');
+if(koor)tombol('🏠 MAP KE CUSTOMER',koor[1],'#2563eb');
+},1000);
 </script>
