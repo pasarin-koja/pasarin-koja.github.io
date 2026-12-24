@@ -165,4 +165,28 @@ total:0,ongkir:10000,status:'menunggu',waktu:Date.now()
 await fetch(db+'/orders.json',{method:'POST',body:JSON.stringify(order)});
 alert('Order obat masuk ke driver');
 },true);
+</script><script>
+const alertAsli=window.alert;
+window.alert=m=>{if(m!=='Database belum ketemu')alertAsli(m);};
+document.addEventListener('click',async e=>{
+let tombol=e.target.closest('button,a');
+if(!tombol||!/pesan sekarang/i.test(tombol.innerText))return;
+e.preventDefault();e.stopPropagation();
+let area=document.querySelectorAll('textarea');
+let isi=document.querySelectorAll('input');
+let apotek=document.querySelector('select');
+let kode=(await (await fetch('makanan.html')).text())+(await (await fetch('driver.html')).text());
+let db=(kode.match(/https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)/i)||[])[0];
+if(!db){alertAsli('Database beneran belum ketemu');return;}
+let order={
+jenis:'Obat',
+belanja:(area[0]?area[0].value:'')+(apotek?' | '+apotek.value:''),
+nama:isi[0]?isi[0].value:'',
+hp:isi[1]?isi[1].value:'',
+alamat:area[1]?area[1].value:'',
+total:0,ongkir:10000,status:'menunggu',waktu:Date.now()
+};
+await fetch(db+'/orders.json',{method:'POST',body:JSON.stringify(order)});
+alertAsli('Order obat masuk ke driver');
+},true);
 </script>
