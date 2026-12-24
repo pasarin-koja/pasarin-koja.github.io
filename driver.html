@@ -193,4 +193,38 @@ window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponen
 t.replaceWith(baru);
 });
 },800);
+</script><script>
+setInterval(()=>{
+document.querySelectorAll('a,button').forEach(t=>{
+let tulisan=t.innerText||'';
+if(!/petunjuk arah/i.test(tulisan)||t.dataset.arahBaru)return;
+let kartu=t;
+while(kartu&&!(kartu.innerText||'').includes('Alamat antar'))kartu=kartu.parentElement;
+let teks=kartu?kartu.innerText:'';
+let titik=teks.match(/-?\d+\.\d+\s*,\s*-?\d+\.\d+/);
+let alamat=(teks.split('Alamat antar:')[1]||'').split('https://')[0].trim();
+let tujuan=titik?titik[0].replace(/\s/g,''):(alamat+', Koja, Jakarta Utara');
+let baru=t.cloneNode(true);
+baru.dataset.arahBaru='1';
+baru.removeAttribute('onclick');
+baru.removeAttribute('href');
+baru.onclick=e=>{
+e.preventDefault();e.stopPropagation();
+window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(tujuan)+'&travelmode=driving');
+};
+t.replaceWith(baru);
+});
+document.querySelectorAll('a,button').forEach(t=>{
+if(!/selesai antar/i.test(t.innerText||''))return;
+let kartu=t;
+while(kartu&&!(kartu.innerText||'').includes('Belanja:'))kartu=kartu.parentElement;
+if(!kartu||kartu.querySelector('.btn-tabel-harga'))return;
+if(!/apotek|obat/i.test(kartu.innerText))return;
+let b=document.createElement('button');
+b.className='btn-tabel-harga';
+b.innerText='🧾 TULIS TABEL HARGA';
+b.style.cssText='width:100%;padding:16px;margin:0 0 12px;border:0;border-radius:14px;background:#f59e0b;color:white;font-weight:bold;font-size:17px';
+t.parentElement.insertBefore(b,t);
+});
+},800);
 </script>
