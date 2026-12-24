@@ -40,4 +40,6 @@ function hitungBelanja(){let t=+document.getElementById('ongkirBelanja').value||
 function kirimBelanja(){alert('Total Rp'+hitungBelanja().toLocaleString('id-ID')+' siap dikirim ke customer')}
 </script><script>
 document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Catat Belanja')){b.style.width='auto';b.style.left='auto';b.style.right='16px'}});
+</script><script>
+document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Catat Belanja')){b.style.left='50%';b.style.right='auto';b.style.transform='translateX(-50%)'}});
 </script>
