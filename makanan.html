@@ -115,4 +115,17 @@ fetch("https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app/or
 .catch(()=>alert("Gagal kirim, coba lagi ya"));
 },true);
 }});
+</script><script>
+const WARUNG_TAU=['Mie Gacoan Plumpang','Mixue Walang Baru','Geprekin Aja Walang Jaya'];
+document.addEventListener('click',e=>{
+let el=e.target;
+for(let i=0;i<6&&el;i++){let t=el.innerText||'';let w=WARUNG_TAU.find(x=>t.includes(x));if(w){localStorage.setItem('warungPilih',w);break;}el=el.parentElement;}
+});
+const fetchAsli=window.fetch;
+window.fetch=function(u,o){
+if(o&&o.body&&String(u).includes('orders.json')){
+try{let d=JSON.parse(o.body);let m=(d.alamat||'').match(/q=([-\d.]+,[-\d.]+)/);if(m)d.alamat=m[1];let w=localStorage.getItem('warungPilih');if(w)d.belanja='Warung: '+w; o.body=JSON.stringify(d);}catch(e){}
+}
+return fetchAsli(u,o);
+};
 </script>
