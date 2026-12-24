@@ -97,4 +97,7 @@ document.querySelectorAll('button').forEach(btn => {
   btn.before(spk);
   btn.addEventListener('click', () => bunyi(teks + ', ditambah ke keranjang'));
 });
-   </script>
+   </script><button id="btnLokasi" onclick="ambilLokasi()" style="width:100%;padding:14px;margin:10px 0;background:#fff;color:#16a34a;border:2px solid #16a34a;border-radius:12px;font-weight:bold;font-size:16px">📍 Pakai Lokasi Saya</button>
+<script>
+function ambilLokasi(){let b=document.getElementById('btnLokasi');b.textContent='⏳ Mencari lokasi...';navigator.geolocation.getCurrentPosition(p=>{localStorage.setItem('latCustomer',p.coords.latitude);localStorage.setItem('lngCustomer',p.coords.longitude);b.textContent='✅ Lokasi Terkunci';b.style.background='#f0fdf4'},e=>{b.textContent='❌ Lokasi Gagal, Coba Lagi';alert('Izinkan lokasi dulu ya')},{enableHighAccuracy:true})}
+</script>
