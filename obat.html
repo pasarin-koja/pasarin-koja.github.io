@@ -126,4 +126,21 @@ document.querySelectorAll('div').forEach(d=>{
 if(d.innerText&&d.innerText.includes('💊 Tabel Harga Obat'))d.style.setProperty('display','none','important');
 });
 },500);
+</script><script>
+let kotakTabel=document.createElement('div');
+kotakTabel.style.cssText='display:none;background:#fff;border:2px solid #16a34a;border-radius:16px;padding:16px;margin:16px';
+document.body.appendChild(kotakTabel);
+setInterval(async()=>{
+let hp=(document.querySelectorAll('input')[1]||{}).value;
+if(!hp)return;
+let k=[...document.scripts].map(s=>s.textContent).join(' ');
+let db=(k.match(/https:\/\/[a-z0-9-]+\.(firebaseio\.com|firebasedatabase\.app)/i)||[])[0];
+if(!db)return;
+let semua=await (await fetch(db+'/orders.json')).json();
+let order=Object.values(semua||{}).reverse().find(o=>o.hp===hp&&o.tabelHarga);
+if(!order)return;
+let baris=order.tabelHarga.map(x=>'<tr><td style="padding:8px">'+x.nama+'</td><td style="padding:8px;text-align:right">Rp'+x.harga.toLocaleString('id-ID')+'</td></tr>').join('');
+kotakTabel.innerHTML='<h3>🧾 Tabel Harga dari Driver</h3><table border="1" style="width:100%;border-collapse:collapse"><tr><th style="padding:8px;text-align:left">Obat</th><th style="padding:8px;text-align:right">Harga</th></tr>'+baris+'<tr><td style="padding:8px"><b>Total obat</b></td><td style="padding:8px;text-align:right"><b>Rp'+(order.totalBelanja||0).toLocaleString('id-ID')+'</b></td></tr><tr><td style="padding:8px">Ongkir</td><td style="padding:8px;text-align:right">Rp'+(order.ongkir||0).toLocaleString('id-ID')+'</td></tr></table>';
+kotakTabel.style.display='block';
+},5000);
 </script>
