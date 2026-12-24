@@ -89,4 +89,31 @@ if(el.innerText&&el.innerText.trim()==='🧾 Catat Belanja'&&getComputedStyle(el
 });
 gayaCatat2.textContent='.tombolCatat{display:'+(adaPasarObat?'block':'none')+'!important}';
 },500);
+</script><script>
+function dbPasarin(){let k=[...document.scripts].map(s=>s.textContent).join(' ');return (k.match(/https:\/\/[a-z0-9-]+\.(firebaseio\.com|firebasedatabase\.app)/i)||[])[0];}
+setInterval(()=>{
+let kartu=[...document.querySelectorAll('div')].filter(d=>{let t=d.innerText||'';return /(Obat|Belanja Pasar)/.test(t)&&/(Ambil Orderan|Sedang Diantar|Selesaikan)/.test(t)&&!d.querySelector('.btnTabel');}).sort((a,b)=>a.innerText.length-b.innerText.length)[0];
+if(!kartu)return;
+let b=document.createElement('button');
+b.className='btnTabel';b.textContent='🧾 TULIS TABEL HARGA';
+b.style.cssText='display:block;width:100%;background:#16a34a;color:#fff;padding:14px;border:none;border-radius:10px;margin:8px 0;font-weight:bold;font-size:16px';
+b.onclick=async()=>{
+let tabel=[];
+while(true){
+let nama=prompt('Nama obat/barang yang dibeli:');if(!nama)break;
+let harga=parseInt((prompt('Harga '+nama+' (angka aja):')||'').replace(/\D/g,''))||0;
+tabel.push({nama,harga});
+if(!confirm('Tambah barang lagi?'))break;
+}
+if(!tabel.length)return;
+let db=dbPasarin();if(!db){alert('Database belum ketemu');return;}
+let semua=await (await fetch(db+'/orders.json')).json();
+let id=Object.keys(semua||{}).reverse().find(k=>/(Obat|Pasar)/i.test(semua[k].jenis||'')&&semua[k].status!=='selesai');
+if(!id){alert('Orderannya belum ketemu');return;}
+let total=tabel.reduce((s,x)=>s+x.harga,0);
+await fetch(db+'/orders/'+id+'.json',{method:'PATCH',body:JSON.stringify({tabelHarga:tabel,totalBelanja:total})});
+alert('Tabel harga terkirim ke customer');
+};
+kartu.appendChild(b);
+},1000);
 </script>
