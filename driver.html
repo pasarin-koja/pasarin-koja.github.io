@@ -18,4 +18,6 @@ function tutupTawar(){clearInterval(timer);clearInterval(deringTimer);if(navigat
 async function terima(){let id=tawar;tutupTawar();await ubah(id,"diambil");alert("Orderan kamu ambil brow!")}
 function tolak(){ditolak.push(tawar);localStorage.ditolak=JSON.stringify(ditolak);tutupTawar();alert("Orderan pindah ke driver lain")}
 setInterval(cekOrder,3000);
+</script><script>
+setInterval(()=>{let s=document.getElementById("st");if(s&&s.textContent=="Online")s.textContent="🟢 Online";if(s&&s.textContent=="Offline")s.textContent="⚪ Offline"},500);
 </script>
