@@ -83,4 +83,14 @@ if(res.ok){document.body.innerHTML="<div class=card><h2>✅ Pesanan masuk!</h2><
 <p>Jika pesanan dibatalkan sebelum diproses, atau pembayaran berhasil tapi pesanan tidak terkirim, dana dikembalikan 100% ke metode pembayaran asal maksimal 3 hari kerja.</p>
 <h3>Kebijakan Privasi</h3>
 <p>Data nama, nomor HP, dan alamat hanya digunakan untuk pengantaran pesanan Pasarin.</p>
-</section></body></html>
+</section></body></html><style>
+table{display:table!important;width:100%}
+</style>
+<script>
+setInterval(()=>{
+document.querySelectorAll('table').forEach(t=>t.style.setProperty('display','table','important'));
+document.querySelectorAll('h1,h2,h3,p,div').forEach(el=>{
+if(el.children.length===0&&/tabel harga|daftar harga/i.test(el.innerText||''))el.style.setProperty('display','block','important');
+});
+},500);
+</script>
