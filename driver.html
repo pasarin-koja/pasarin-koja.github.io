@@ -298,4 +298,13 @@ if(!cocok)return;
 e.preventDefault();e.stopPropagation();
 window.open('https://www.google.com/maps/dir/?api=1&destination='+cocok[1]+','+cocok[2],'_blank');
 },true);
+</script><script>
+document.addEventListener('click',e=>{
+let t=e.target.closest('button,a,div');
+if(!t||!/MAP.*CUSTOMER|ANTARIN.*CUSTOMER/i.test(t.innerText||''))return;
+let cocok=document.body.innerText.match(/Koordinat:\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/i);
+if(!cocok)return;
+e.preventDefault();e.stopPropagation();
+window.open('https://www.google.com/maps/dir/?api=1&destination='+cocok[1]+','+cocok[2],'_blank');
+},true);
 </script>
