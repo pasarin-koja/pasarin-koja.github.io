@@ -257,4 +257,18 @@ document.querySelectorAll('.leaflet-container').forEach(peta=>{
 peta.style.setProperty('display',udahAmbil?'none':'block','important');
 });
 },300);
+</script><script>
+function buangDobelanGlobal(){
+let udahAda={};
+document.querySelectorAll('*').forEach(t=>{
+let tulisan=(t.innerText||'').trim().toUpperCase();
+if(tulisan.length>25)return;
+let cocok=tulisan.match(/MAP KE (WARUNG|CUSTOMER)/);
+if(!cocok||t.offsetHeight<30)return;
+if(udahAda[cocok[1]])t.remove();
+else udahAda[cocok[1]]=1;
+});
+}
+setInterval(buangDobelanGlobal,200);
+buangDobelanGlobal();
 </script>
