@@ -143,4 +143,26 @@ let baris=order.tabelHarga.map(x=>'<tr><td style="padding:8px">'+x.nama+'</td><t
 kotakTabel.innerHTML='<h3>🧾 Tabel Harga dari Driver</h3><table border="1" style="width:100%;border-collapse:collapse"><tr><th style="padding:8px;text-align:left">Obat</th><th style="padding:8px;text-align:right">Harga</th></tr>'+baris+'<tr><td style="padding:8px"><b>Total obat</b></td><td style="padding:8px;text-align:right"><b>Rp'+(order.totalBelanja||0).toLocaleString('id-ID')+'</b></td></tr><tr><td style="padding:8px">Ongkir</td><td style="padding:8px;text-align:right">Rp'+(order.ongkir||0).toLocaleString('id-ID')+'</td></tr></table>';
 kotakTabel.style.display='block';
 },5000);
+</script><script>
+document.addEventListener('click',async e=>{
+let tombol=e.target.closest('button,a');
+if(!tombol||!/pesan sekarang/i.test(tombol.innerText))return;
+e.preventDefault();e.stopPropagation();
+let area=document.querySelectorAll('textarea');
+let isi=document.querySelectorAll('input');
+let apotek=document.querySelector('select');
+let kodeMakanan=await (await fetch('makanan.html')).text();
+let db=(kodeMakanan.match(/https:\/\/[a-z0-9-]+\.(firebaseio\.com|firebasedatabase\.app)/i)||[])[0];
+if(!db){alert('Database belum ketemu');return;}
+let order={
+jenis:'Obat',
+belanja:(area[0]?area[0].value:'')+(apotek?' | '+apotek.value:''),
+nama:isi[0]?isi[0].value:'',
+hp:isi[1]?isi[1].value:'',
+alamat:area[1]?area[1].value:'',
+total:0,ongkir:10000,status:'menunggu',waktu:Date.now()
+};
+await fetch(db+'/orders.json',{method:'POST',body:JSON.stringify(order)});
+alert('Order obat masuk ke driver');
+},true);
 </script>
