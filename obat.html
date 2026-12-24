@@ -209,4 +209,22 @@ total:0,ongkir:10000,status:'menunggu',waktu:Date.now()
 })});
 alertLama('Order obat masuk ke driver, ditunggu ya');
 },true);
+</script><script>
+setTimeout(()=>{
+let area=document.querySelectorAll('textarea');
+if(!area[1]||document.querySelector('#btn-lokasi'))return;
+let b=document.createElement('button');
+b.id='btn-lokasi';b.type='button';
+b.innerText='📍 Pakai Lokasi Saya';
+b.style.cssText='width:100%;padding:14px;margin:8px 0;border:0;border-radius:12px;background:#2563eb;color:white;font-weight:bold;font-size:16px';
+b.onclick=()=>{
+b.innerText='Nyari lokasi...';
+navigator.geolocation.getCurrentPosition(p=>{
+let titik=p.coords.latitude+','+p.coords.longitude;
+if(!area[1].value.includes(titik))area[1].value=(area[1].value+'\nKoordinat: '+titik).trim();
+b.innerText='✅ Lokasi Kepakai';
+},()=>{b.innerText='📍 Pakai Lokasi Saya';alert('Lokasi belum diizinkan, aktifin GPS ya');});
+};
+area[1].parentElement.insertBefore(b,area[1]);
+},800);
 </script>
