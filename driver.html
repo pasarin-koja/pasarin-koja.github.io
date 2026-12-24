@@ -172,4 +172,25 @@ k.appendChild(b);
 }
 });
 },1000);
+</script><script>
+setInterval(()=>{
+document.querySelectorAll('a,button').forEach(t=>{
+if(!/rute/i.test(t.innerText)||t.dataset.ruteBaru)return;
+let kartu=t;
+while(kartu&&!(kartu.innerText||'').includes('📍'))kartu=kartu.parentElement;
+let teks=kartu?kartu.innerText:'';
+let alamat=(teks.split('📍')[1]||'').split('\n')[0].trim();
+let titik=teks.match(/-?\d+\.\d+\s*,\s*-?\d+\.\d+/);
+let tujuan=titik?titik[0].replace(/\s/g,''):(alamat+', Koja, Jakarta Utara');
+let baru=t.cloneNode(true);
+baru.dataset.ruteBaru='1';
+baru.removeAttribute('onclick');
+baru.innerText='🧭 Rute';
+baru.onclick=e=>{
+e.preventDefault();e.stopPropagation();
+window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(tujuan));
+};
+t.replaceWith(baru);
+});
+},800);
 </script>
