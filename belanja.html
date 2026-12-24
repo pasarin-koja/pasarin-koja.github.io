@@ -87,4 +87,18 @@ async function kirim(){
 <p>Jika pesanan dibatalkan sebelum diproses, atau pembayaran berhasil tapi pesanan tidak terkirim, dana dikembalikan 100% ke metode pembayaran asal maksimal 3 hari kerja.</p>
 <h3>Kebijakan Privasi</h3>
 <p>Data nama, nomor HP, dan alamat hanya digunakan untuk pengantaran pesanan Pasarin.</p>
-</section></body></html>
+</section></body></html><script>
+const bukaAsli=window.open;
+window.open=function(u){
+if(u&&u.includes('wa.me')){
+let t=decodeURIComponent(u.split('text=')[1]||'');
+let maps=(t.match(/https:\/\/maps\.google\.com\/\?q=[^\s]+/)||[''])[0];
+let tot=t.match(/Total[^0-9]*([\d.]+)/);
+fetch("https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app/orders.json",{method:"POST",body:JSON.stringify({nama:"Customer Makanan",wa:"-",alamat:maps||"Lihat catatan order",belanja:t,pasar:"Makanan",status:"baru",total:tot?+tot[1].replace(/\./g,''):0,waktu:Date.now()})})
+.then(()=>alert("✅ Order terkirim ke driver, ditunggu ya"))
+.catch(()=>alert("Gagal kirim, coba lagi ya"));
+return null;
+}
+return bukaAsli(u);
+};
+</script>
