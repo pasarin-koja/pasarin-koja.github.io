@@ -42,4 +42,15 @@ function kirimBelanja(){alert('Total Rp'+hitungBelanja().toLocaleString('id-ID')
 document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Catat Belanja')){b.style.width='auto';b.style.left='auto';b.style.right='16px'}});
 </script><script>
 document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Catat Belanja')){b.style.left='50%';b.style.right='auto';b.style.transform='translateX(-50%)'}});
+</script><script>
+setInterval(()=>{
+document.querySelectorAll('button').forEach(b=>{
+if(b.textContent.includes('Catat Belanja')){
+let el=b;
+for(let i=0;i<6&&el;i++){
+el=el.parentElement;
+if(el&&el.innerText&&el.innerText.includes('Customer Makanan')&&el.innerText.length<1000){b.style.display='none';break;}
+}
+}});
+},500);
 </script>
