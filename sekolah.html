@@ -3,6 +3,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Antar Sekolah - Pasarin Koja</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:16px}
 .card{background:#fff;border-radius:16px;padding:20px;max-width:480px;margin:auto;box-shadow:0 2px 8px #0001}
@@ -12,6 +14,8 @@ label{font-weight:bold;display:block;margin-top:14px}
 input,textarea{width:100%;box-sizing:border-box;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin-top:6px}
 button{width:100%;padding:15px;border:0;border-radius:12px;background:#f97316;color:#fff;font-size:17px;font-weight:bold;margin-top:12px}
 button.lok{background:#2563eb}
+#map{height:280px;border-radius:12px;margin-top:8px;z-index:0}
+#titik{color:#16a34a;font-weight:bold;font-size:14px;margin-top:6px}
 </style></head><body>
 <div class="card">
 <h1>🎒 Antar Sekolah</h1>
@@ -19,7 +23,10 @@ button.lok{background:#2563eb}
 <label>Nama anak</label>
 <input id="anak" placeholder="Nama anak">
 <label>Sekolah tujuan</label>
-<input id="sekolah" placeholder="Nama sekolah + alamatnya">
+<input id="sekolah" placeholder="Ketik nama sekolahnya" oninput="cariSekolah()">
+<label>🗺️ Titik sekolahnya</label>
+<div id="map"></div>
+<div id="titik">Ketik nama sekolah, petanya muncul sendiri</div>
 <label>Dijemput dari</label>
 <input id="alamat" placeholder="Alamat rumah">
 <button type="button" class="lok" onclick="lokasi()">📍 Pakai lokasi saya</button>
@@ -33,6 +40,31 @@ button.lok{background:#2563eb}
 </div>
 <script>
 const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
+let tujuan="",marker,timer;
+let map=L.map("map").setView([-6.12,106.90],14);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+function tandai(lat,lng){
+  tujuan="https://maps.google.com/?q="+lat+","+lng;
+  if(marker)marker.setLatLng([lat,lng]);
+  else marker=L.marker([lat,lng]).addTo(map);
+  map.setView([lat,lng],16);
+  titik.textContent="✅ Titik sekolah ketemu, driver tinggal ikutin map";
+}
+map.on("click",e=>tandai(e.latlng.lat,e.latlng.lng));
+function cariSekolah(){
+  clearTimeout(timer);
+  if(sekolah.value.length<4)return;
+  titik.textContent="Mencari sekolahnya...";
+  timer=setTimeout(async()=>{
+    try{
+      let q=encodeURIComponent(sekolah.value+" Koja Jakarta");
+      let r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+q);
+      let d=await r.json();
+      if(d[0])tandai(d[0].lat,d[0].lon);
+      else titik.textContent="Belum ketemu, tap sendiri titiknya di peta ya";
+    }catch(e){titik.textContent="Belum ketemu, tap sendiri titiknya di peta ya";}
+  },800);
+}
 function lokasi(){
   alamat.value='Mencari lokasi...';
   navigator.geolocation.getCurrentPosition(async p=>{
@@ -47,11 +79,13 @@ function lokasi(){
 }
 async function kirim(){
   if(!anak.value||!sekolah.value||!alamat.value||!wa.value){alert('Isi nama anak, sekolah, alamat jemput, sama WA dulu ya');return;}
+  if(!tujuan){alert('Tunggu titik sekolahnya ketemu, atau tap petanya ya');return;}
   let order={
     nama:anak.value,
     alamat:alamat.value,
+    tujuan:tujuan,
     wa:wa.value,
-    belanja:'🎒 Antar Sekolah: '+anak.value+' ke '+sekolah.value+(jam.value?' jam '+jam.value:'')+(catatan.value?' ('+catatan.value+')':''),
+    belanja:'🎒 Antar Sekolah: '+anak.value+' ke '+sekolah.value+' '+tujuan+(jam.value?' jam '+jam.value:'')+(catatan.value?' ('+catatan.value+')':''),
     pasar:'Antar Sekolah',
     total:0,
     status:'baru',
