@@ -271,4 +271,31 @@ else udahAda[cocok[1]]=1;
 }
 setInterval(buangDobelanGlobal,200);
 buangDobelanGlobal();
+</script><script>
+function buangKartuDobelan2(){
+let kartu=[...document.querySelectorAll('*')].filter(t=>{
+let s=t.innerText||'';
+return s.includes('Belanja:')&&s.includes('WA:')&&s.length<900&&
+![...t.children].some(c=>(c.innerText||'').includes('Belanja:')&&(c.innerText||'').includes('WA:'));
+});
+let udahAda={};
+kartu.forEach(t=>{
+let kunci=t.innerText.replace(/\s+/g,' ').trim();
+if(udahAda[kunci])t.remove();
+else udahAda[kunci]=1;
+});
+}
+setInterval(buangKartuDobelan2,300);
+
+document.addEventListener('click',e=>{
+let t=e.target.closest('button,a,div');
+if(!t||!/MAP KE CUSTOMER/i.test(t.innerText||''))return;
+let kartu=t;
+while(kartu&&!(kartu.innerText||'').includes('Koordinat:'))kartu=kartu.parentElement;
+if(!kartu)return;
+let cocok=kartu.innerText.match(/Koordinat:\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/i);
+if(!cocok)return;
+e.preventDefault();e.stopPropagation();
+window.open('https://www.google.com/maps/dir/?api=1&destination='+cocok[1]+','+cocok[2],'_blank');
+},true);
 </script>
