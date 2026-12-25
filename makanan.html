@@ -188,7 +188,7 @@ if(!t)return;
 let tulisan=(t.innerText||'').trim();
 if(/pakai lokasi saya|nyari gps|lokasi akurat/i.test(tulisan))return;
 if(/pesan|checkout|order sekarang|kirim pesanan/i.test(tulisan)&&tulisan.length<40){
-let lokasi=[...document.querySelectorAll('button,a,div')].some(x=>/✅\s*lokasi akurat/i.test(x.innerText||''));
+let lokasi=[...document.querySelectorAll('button,a,div')].some(x=>/lokasi (akurat|terkunci)/i.test(x.innerText||''));
 if(!lokasi){
 e.preventDefault();e.stopPropagation();
 window.scrollTo({top:0,behavior:'smooth'});
