@@ -323,7 +323,7 @@ kartu.insertBefore(t,b);
 t.onclick=function(){
   let isi=prompt('Tulis begini: Ayam=40000, Beras=15000');
 if(!isi)return;
-let total=10000;
+let total=12000;
 let tabel='🧾 *TABEL HARGA PASARIN KOJA*\n\n';
 isi.split(',').forEach(function(x){
 let p=x.split('=');
@@ -333,7 +333,7 @@ if(!harga)return;
 total+=harga;
 tabel+=p[0].trim()+' = Rp'+harga.toLocaleString('id-ID')+'\n';
 });
-tabel+='Ongkir = Rp10.000\n\n*TOTAL = Rp'+total.toLocaleString('id-ID')+'*';
+tabel+='Ongkir = Rp12.000\n\n*TOTAL = Rp'+total.toLocaleString('id-ID')+'*';
 let hp=(kartu.innerText.match(/08\d{8,13}/)||[])[0];
 if(hp)location.href='whatsapp://send?phone=62'+hp.slice(1)+'&text='+encodeURIComponent(tabel);
 else alert(tabel);
