@@ -9,3 +9,4 @@ async function buatOtp(){let o=String(Math.floor(100000+Math.random()*900000));a
 async function muat(){let r=await fetch(DB+"/orders.json");let d=await r.json()||{};let h="";Object.entries(d).reverse().forEach(([id,o])=>{h+=`<div class="card"><b>${o.nama||'-'}</b><br>${o.hp||''}<br>${o.alamat||''}<br><br>${o.pesanan||''}<br><br>Status: <b>${o.status||'baru'}</b> ${o.driver?'oleh '+o.driver:''}<br><br><button class="abu" onclick="selesai('${id}')">TANDAI SELESAI</button></div>`});orders.innerHTML=h||"Belum ada orderan"}
 async function selesai(id){await fetch(DB+"/orders/"+id+".json",{method:"PATCH",body:JSON.stringify({status:"selesai"})});muat()}
 </script></body></html>
+<script src="notif.js"></script>
