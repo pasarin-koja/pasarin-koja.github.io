@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Pasarin Koja</title>
 <style>
-body{font-family:sans-serif;background:#f5f5f5;padding:16px}
-.card{background:#fff;border-radius:12px;padding:16px}
-table,th,td{border:1px solid #888;border-collapse:collapse;padding:8px}
-th{background:#eee}
-table{width:100%;text-align:left;margin-top:10px}
+body{font-family:sans-serif;background:#f5f5f5;padding:12px}
+.card{background:#fff;border-radius:12px;padding:14px}
+table,th,td{border:1px solid #ccc;border-collapse:collapse;padding:8px 5px;font-size:13px}
+th{background:#0a7d2c;color:#fff;text-align:center}
+td{text-align:center}
+td:first-child{text-align:left;font-weight:bold}
+tr:nth-child(even){background:#f2f8f2}
+table{width:100%;margin-top:10px}
 input,button{padding:12px;font-size:16px;width:100%;margin-top:10px;box-sizing:border-box}
 button{background:#0a7d2c;color:#fff;border:0;border-radius:8px}
 </style>
@@ -39,15 +42,14 @@ let d=await r.json()||{};
 let rekap={};
 Object.values(d).forEach(o=>{
 if(o.status=="selesai"&&o.driver){
-if(!rekap[o.driver])rekap[o.driver]={j:0,plus:0,minus:0};
-rekap[o.driver].j++;
-if(o.bayar=="qris")rekap[o.driver].plus+=8000;
-else rekap[o.driver].minus+=4000;
+if(!rekap[o.driver])rekap[o.driver]={tunai:0,qris:0,plus:0,minus:0};
+if(o.bayar=="qris"){rekap[o.driver].qris++;rekap[o.driver].plus+=8000}
+else{rekap[o.driver].tunai++;rekap[o.driver].minus+=4000}
 }});
-let t="<table><tr><th>Nama</th><th>Order</th><th>+QRIS</th><th>-Tunai</th><th>Bersih</th></tr>";
+let t="<table><tr><th>Nama</th><th>Tunai</th><th>QRIS</th><th>Total Order</th><th>Bersih</th></tr>";
 Object.entries(rekap).forEach(([n,x])=>{
 let b=x.plus-x.minus;
-t+=`<tr><td>${n}</td><td>${x.j}</td><td>${x.plus.toLocaleString('id-ID')}</td><td>-${x.minus.toLocaleString('id-ID')}</td><td><b>${b<0?'-':''}Rp${Math.abs(b).toLocaleString('id-ID')}</b></td></tr>`;
+t+=`<tr><td>${n}</td><td>${x.tunai} order<br>(-${x.minus.toLocaleString('id-ID')})</td><td>${x.qris} order<br>(+${x.plus.toLocaleString('id-ID')})</td><td>${x.tunai+x.qris}</td><td style="color:${b<0?'red':'green'}"><b>${b<0?'-':''}Rp${Math.abs(b).toLocaleString('id-ID')}</b></td></tr>`;
 });
 t+="</table>";
 orders.innerHTML=t;
