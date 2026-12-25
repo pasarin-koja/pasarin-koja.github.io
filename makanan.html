@@ -101,13 +101,14 @@ document.querySelectorAll('button').forEach(btn => {
 <script>
 function ambilLokasi(){let b=document.getElementById('btnLokasi');b.textContent='⏳ Mencari lokasi...';navigator.geolocation.getCurrentPosition(p=>{localStorage.setItem('latCustomer',p.coords.latitude);localStorage.setItem('lngCustomer',p.coords.longitude);b.textContent='✅ Lokasi Terkunci';b.style.background='#f0fdf4'},e=>{b.textContent='❌ Lokasi Gagal, Coba Lagi';alert('Izinkan lokasi dulu ya')},{enableHighAccuracy:true})}
 </script><script>
-document.querySelectorAll('button').forEach(b=>{
+localStorage.removeItem('latCustomer');localStorage.removeItem('lngCustomer');document.querySelectorAll('button').forEach(b=>{
 if(b.textContent.includes('Checkout')){
 b.textContent='🛵 Checkout ke Driver';
 b.addEventListener('click',e=>{
 e.preventDefault();e.stopImmediatePropagation();
 let t=b.parentElement.innerText.replace('🛵 Checkout ke Driver','').trim();
 let lat=localStorage.getItem('latCustomer'),lng=localStorage.getItem('lngCustomer');
+  if(!lat||!lng){alert('Pencet Pakai Lokasi Saya dulu ya');return}
 let maps=lat?`https://maps.google.com/?q=${lat},${lng}`:'';
 let tot=t.match(/Total Bayar[^0-9]*([\d.]+)/);
 fetch("https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app/orders.json",{method:"POST",body:JSON.stringify({nama:"Customer Makanan",wa:"-",alamat:maps||"Lihat catatan order",belanja:t+(maps?"\nLokasi: "+maps:""),pasar:"Makanan",status:"baru",total:tot?+tot[1].replace(/\./g,''):0,waktu:Date.now()})})
