@@ -309,3 +309,35 @@ window.open('https://www.google.com/maps/dir/?api=1&destination='+cocok[1]+','+c
 },true);
 </script>
 <script src="notif.js?v=6"></script>
+<script>
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.innerText.trim()!=='SELESAI ANTAR')return;
+let kartu=b.parentNode;
+if(kartu.querySelector('.tombol-tabel'))return;
+let t=document.createElement('button');
+t.className='tombol-tabel';
+t.innerText='TULIS TABEL HARGA';
+t.style.cssText='width:100%;padding:14px;margin:6px 0;border:0;border-radius:12px;background:#f59e0b;color:#fff;font-weight:bold;font-size:16px';
+kartu.insertBefore(t,b);
+t.onclick=function(){
+let isi=prompt('Tulis pisah koma, contoh: Ayam=50000,Bawang merah=30000');
+if(!isi)return;
+let total=10000;
+let tabel='🧾 *TABEL HARGA PASARIN KOJA*\n\n';
+isi.split(',').forEach(function(x){
+let p=x.split('=');
+if(p.length<2)return;
+let harga=parseInt(p[1].replace(/\D/g,''));
+if(!harga)return;
+total+=harga;
+tabel+=p[0].trim()+' = Rp'+harga.toLocaleString('id-ID')+'\n';
+});
+tabel+='Ongkir = Rp10.000\n\n*TOTAL = Rp'+total.toLocaleString('id-ID')+'*';
+let hp=(kartu.innerText.match(/08\d{8,13}/)||[])[0];
+if(hp)location.href='whatsapp://send?phone=62'+hp.slice(1)+'&text='+encodeURIComponent(tabel);
+else alert(tabel);
+};
+});
+},1000);
+</script>
