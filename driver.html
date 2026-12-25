@@ -312,7 +312,7 @@ window.open('https://www.google.com/maps/dir/?api=1&destination='+cocok[1]+','+c
 <script>
 setInterval(function(){
 document.querySelectorAll('button').forEach(function(b){
-if(b.innerText.trim()!=='SELESAI ANTAR')return;
+if(!['SELESAI ANTAR','SELESAI BELANJA'].includes(b.innerText.trim()))return;
 let kartu=b.parentNode;
 if(kartu.querySelector('.tombol-tabel'))return;
 let t=document.createElement('button');
