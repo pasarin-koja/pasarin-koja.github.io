@@ -61,7 +61,7 @@ return t.includes('Alamat antar:')&&t.includes('Warung:')&&!d.querySelector('.bt
 }).sort((a,b)=>a.innerText.length-b.innerText.length)[0];
 if(!kartu)return;
 let t=kartu.innerText;
-let koor=t.match(/(-?\d+\.\d+,\d+\.\d+)/);
+let koor=t.match(/Koordinat[^-\d]*(-?\d+\.\d+\s*,\s*-?\d+\.\d+)/i);
 let war=t.match(/Warung:\s*([^\n]+)/);
 function tombol(teks,tujuan,warna){
 let a=document.createElement('a');
