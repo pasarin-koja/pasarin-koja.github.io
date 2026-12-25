@@ -20,3 +20,5 @@ function tet(){return new Promise(r=>{bunyi.currentTime=0;bunyi.onended=r;bunyi.
 function gemini(){return new Promise(r=>{let u=new SpeechSynthesisUtterance("Pesanan baru masuk, segera dibuka");u.lang="id-ID";u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,5000);});}
 async function mulaiBunyi(){if(ngulang)return;ngulang=true;while(ngulang){await tet();if(ngulang)await gemini();}}
 document.addEventListener("click",()=>{ngulang=false;bunyi.pause();speechSynthesis.cancel();});
+function tet(){return new Promise(r=>{bunyi.currentTime=0;bunyi.onended=r;bunyi.play().catch(r);});}
+function gemini(){return Promise.resolve();}
