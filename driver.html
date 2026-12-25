@@ -146,7 +146,7 @@ tabel+=p[0].trim()+' : Rp'+harga.toLocaleString('id-ID')+'\n';
 });
 let ongkir=10000,total=totalBelanja+ongkir;
 tabel+='Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'\n*TOTAL : Rp'+total.toLocaleString('id-ID')+'*';
-let hp=(teks.match(/08\d{8,13}/)||[])[0]||'';
+let hp=(document.body.innerText.match(/08\d{8,13}/)||[])[0]||'';
 let db=await ambilDb();
 if(db&&hp){
 let semua=await (await fetch(db+'/orders.json')).json();
