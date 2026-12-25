@@ -158,7 +158,7 @@ if(!terbaik||p.coords.accuracy<terbaik.coords.accuracy)terbaik=p;
 t.innerText='📍 Akurasi '+Math.round(p.coords.accuracy)+' meter...';
 if(p.coords.accuracy<=50){
 navigator.geolocation.clearWatch(pantau);
-let titik=p.coords.latitude+','+p.coords.longitude;
+let titik=p.coords.latitude+','+p.coords.longitude;localStorage.setItem('latCustomer',p.coords.latitude);localStorage.setItem('lngCustomer',p.coords.longitude);
 document.querySelectorAll('textarea,input').forEach(f=>{
 if(/alamat/i.test(f.placeholder||'')||/-?\d+\.\d+\s*,\s*-?\d+\.\d+/.test(f.value)){
 f.value=f.value.replace(/-?\d+\.\d+\s*,\s*-?\d+\.\d+/g,'').trim();
