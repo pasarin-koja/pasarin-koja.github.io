@@ -78,3 +78,6 @@ async function kirim(){
 }
 </script>
 <script src="notif.js"></script>
+<script>
+(function(){let b=[...document.querySelectorAll('button')].find(x=>x.innerText.includes('Pesan Sekarang'));if(!b)return;let l=document.createElement('button');l.type='button';l.innerText='📍 Pakai Lokasi Saya';l.style.cssText='width:100%;padding:14px;margin:10px 0;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:bold;font-size:16px';b.parentNode.insertBefore(l,b);l.onclick=function(){l.innerText='Mencari lokasi...';navigator.geolocation.getCurrentPosition(async function(p){let la=p.coords.latitude,lo=p.coords.longitude;let alamat='https://maps.google.com/?q='+la+','+lo;try{let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+la+'&lon='+lo);let j=await r.json();if(j.display_name)alamat=j.display_name+'\n'+alamat;}catch(e){}let t=document.querySelectorAll('textarea');let a=t[t.length-1];a.value=alamat;a.dispatchEvent(new Event('input',{bubbles:true}));l.innerText='📍 Lokasi Ketemu';},function(){l.innerText='📍 Pakai Lokasi Saya';alert('Lokasi gak kebaca, izinkan lokasi di Chrome ya');},{enableHighAccuracy:true});};})();
+</script>
