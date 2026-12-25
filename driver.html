@@ -334,6 +334,7 @@ total+=harga;
 tabel+=p[0].trim()+' = Rp'+harga.toLocaleString('id-ID')+'\n';
 });
 tabel+='Ongkir = Rp12.000\n\n*TOTAL = Rp'+total.toLocaleString('id-ID')+'*';
+  tabel+='\n\nBayar QRIS: https://pasarin-koja.github.io/bayar.html?total='+total;
 let hp=(kartu.innerText.match(/08\d{8,13}/)||[])[0];
 if(hp)location.href='whatsapp://send?phone=62'+hp.slice(1)+'&text='+encodeURIComponent(tabel);
 else alert(tabel);
