@@ -1,12 +1,63 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Pasarin</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><style>*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f2f2f2}header{background:#00aa5b;color:#fff;padding:18px;font-size:22px;font-weight:bold}main{padding:16px;max-width:700px;margin:auto}.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0}input,button{width:100%;padding:15px;font-size:17px;border-radius:12px;margin:7px 0}input{border:1px solid #bbb}button{background:#00aa5b;color:#fff;border:0;font-weight:bold}.abu{background:#555}.big{font-size:42px;font-weight:bold;text-align:center;color:#00aa5b;letter-spacing:5px}#map{height:340px;border-radius:16px;z-index:1}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#bbb}.on{background:#00c853}a{display:block;text-align:center;background:#25d366;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:bold}</style></head><body><header>Admin Pasarin</header><main>
-<div class="card" id="login"><h2>Masuk Admin</h2><input id="pin" type="password" inputmode="numeric" placeholder="PIN 6 angka"><button onclick="masuk()">MASUK</button></div>
-<div id="panel" style="display:none"><div class="card"><h2>Driver Wahyu</h2><p><span id="dot" class="dot"></span> <span id="st">Memuat...</span></p><div id="map"></div></div><div class="card"><h2>OTP Driver Wahyu</h2><p>087886026120 - Koja</p><div class="big" id="otp">------</div><button onclick="buatOtp()">BUAT OTP BARU</button><a id="waOtp" target="_blank">KIRIM OTP KE WAHYU VIA WA</a></div><div class="card"><h2>Orderan Masuk</h2><div id="orders">Memuat...</div></div></div>
-</main><script>
-const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";let peta=null,titik=null;
-function masuk(){if(document.getElementById('pin').value==="085617"){login.style.display='none';panel.style.display='block';peta=L.map('map').setView([-6.11,106.93],14);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(peta);setTimeout(()=>peta.invalidateSize(),300);muat();driver();setInterval(()=>{muat();driver()},5000)}else alert('PIN salah brow')}
-async function driver(){let r=await fetch(DB+"/drivers/087886026120.json");let d=await r.json()||{};st.textContent=d.online?"Online":"Offline";dot.className=d.online?"dot on":"dot";if(d.lat&&d.lng){if(!titik)titik=L.circleMarker([d.lat,d.lng],{radius:10,color:"#fff",weight:3,fillColor:"#1e88e5",fillOpacity:1}).addTo(peta);else titik.setLatLng([d.lat,d.lng]);peta.setView([d.lat,d.lng],16)}}
-async function buatOtp(){let o=String(Math.floor(100000+Math.random()*900000));await fetch(DB+"/drivers/087886026120.json",{method:"PATCH",body:JSON.stringify({nama:"Wahyu",area:"Koja",otp:o,aktif:true})});otp.textContent=o;waOtp.href="https://wa.me/6287886026120?text="+encodeURIComponent("Yu, OTP Pasarin Driver kamu: "+o+" Buka: https://pasarin-koja.github.io/driver.html")}
-async function muat(){let r=await fetch(DB+"/orders.json");let d=await r.json()||{};let h="";Object.entries(d).reverse().forEach(([id,o])=>{h+=`<div class="card"><b>${o.nama||'-'}</b><br>${o.hp||''}<br>${o.alamat||''}<br><br>${o.pesanan||''}<br><br>Status: <b>${o.status||'baru'}</b> ${o.driver?'oleh '+o.driver:''}<br><br><button class="abu" onclick="selesai('${id}')">TANDAI SELESAI</button></div>`});orders.innerHTML=h||"Belum ada orderan"}async function muat(){let r=await fetch(DB+"/orders.json");let d=await r.json()||{};let rekap={};let h="";Object.entries(d).reverse().forEach(([id,o])=>{if(o.status=="selesai"&&o.driver)rekap[o.driver]=(rekap[o.driver]||0)+1;h+=`<div class="card"><b>${o.nama||'-'}</b><br>${o.hp||''}<br>${o.alamat||''}<br><br>${o.pesanan||''}<br><br>Status: <b>${o.status||'baru'}</b> ${o.driver?'oleh '+o.driver:''}<br><br><button class="abu" onclick="selesai('${id}')">TANDAI SELESAI</button></div>`});let t='<div class="card"><b>REKAP DRIVER</b><table style="width:100%;text-align:left;margin-top:10px"><tr><th>Nama</th><th>Order</th><th>Driver</th><th>Admin</th></tr>';Object.entries(rekap).forEach(([n,j])=>{t+=`<tr><td>${n}</td><td>${j}</td><td>Rp${(j*8000).toLocaleString('id-ID')}</td><td>Rp${(j*4000).toLocaleString('id-ID')}</td></tr>`});t+='</table></div>';orders.innerHTML=t+(h||"Belum ada orderan")}
-async function selesai(id){await fetch(DB+"/orders/"+id+".json",{method:"PATCH",body:JSON.stringify({status:"selesai"})});muat()}async function muat(){let r=await fetch(DB+"/orders.json");let d=await r.json()||{};let rekap={};let h="";Object.entries(d).reverse().forEach(([id,o])=>{if(o.status=="selesai"&&o.driver){if(!rekap[o.driver])rekap[o.driver]={j:0,plus:0,minus:0};rekap[o.driver].j++;if(o.bayar=="qris")rekap[o.driver].plus+=8000;else rekap[o.driver].minus+=4000}h+=`<div class="card"><b>${o.nama||'-'}</b><br>${o.wa||''}<br>${o.alamat||''}<br><br>${o.belanja||''}<br><br>Status: <b>${o.status||'baru'}</b> ${o.driver?'oleh '+o.driver:''} ${o.bayar?'('+o.bayar+')':''}<br><br><button class="abu" onclick="selesai('${id}')">TANDAI SELESAI</button></div>`});let t='<div class="card"><b>REKAP DRIVER</b><table style="width:100%;text-align:left;margin-top:10px"><tr><th>Nama</th><th>Order</th><th>+QRIS</th><th>-Tunai</th><th>Bersih</th></tr>';Object.entries(rekap).forEach(([n,x])=>{let b=x.plus-x.minus;t+=`<tr><td>${n}</td><td>${x.j}</td><td>${x.plus.toLocaleString('id-ID')}</td><td>-${x.minus.toLocaleString('id-ID')}</td><td><b>${b<0?'-':''}Rp${Math.abs(b).toLocaleString('id-ID')}</b></td></tr>`});t+='</table><small>Bersih minus = driver setor ke admin. Bersih plus = admin bayar driver.</small></div>';orders.innerHTML=t+(h||"Belum ada orderan")}
-</script></body></html>
-<script src="notif.js"></script>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Pasarin Koja</title>
+<style>
+body{font-family:sans-serif;background:#f5f5f5;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px}
+table,th,td{border:1px solid #888;border-collapse:collapse;padding:8px}
+th{background:#eee}
+table{width:100%;text-align:left;margin-top:10px}
+input,button{padding:12px;font-size:16px;width:100%;margin-top:10px;box-sizing:border-box}
+button{background:#0a7d2c;color:#fff;border:0;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="loginBox" class="card">
+<h2>Admin Pasarin Koja</h2>
+<input id="pass" type="password" placeholder="Password admin">
+<button onclick="login()">MASUK</button>
+</div>
+<div id="panel" style="display:none">
+<div class="card">
+<b>REKAP DRIVER</b>
+<div id="orders">Memuat...</div>
+<small>Bersih minus = driver setor ke admin. Bersih plus = admin bayar driver.</small>
+</div>
+</div>
+<script>
+const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
+function login(){
+if(pass.value=="koja123"){sessionStorage.setItem("admin","1");location.reload()}
+else alert("Password salah")
+}
+async function muat(){
+let r=await fetch(DB+"/orders.json");
+let d=await r.json()||{};
+let rekap={};
+Object.values(d).forEach(o=>{
+if(o.status=="selesai"&&o.driver){
+if(!rekap[o.driver])rekap[o.driver]={j:0,plus:0,minus:0};
+rekap[o.driver].j++;
+if(o.bayar=="qris")rekap[o.driver].plus+=8000;
+else rekap[o.driver].minus+=4000;
+}});
+let t="<table><tr><th>Nama</th><th>Order</th><th>+QRIS</th><th>-Tunai</th><th>Bersih</th></tr>";
+Object.entries(rekap).forEach(([n,x])=>{
+let b=x.plus-x.minus;
+t+=`<tr><td>${n}</td><td>${x.j}</td><td>${x.plus.toLocaleString('id-ID')}</td><td>-${x.minus.toLocaleString('id-ID')}</td><td><b>${b<0?'-':''}Rp${Math.abs(b).toLocaleString('id-ID')}</b></td></tr>`;
+});
+t+="</table>";
+orders.innerHTML=t;
+}
+if(sessionStorage.getItem("admin")){
+loginBox.style.display="none";
+panel.style.display="block";
+muat();
+setInterval(muat,5000);
+}
+</script>
+</body>
+</html>
