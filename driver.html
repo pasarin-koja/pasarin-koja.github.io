@@ -156,7 +156,7 @@ await fetch(db+'/orders/'+id+'.json',{method:'PATCH',body:JSON.stringify({tabelH
 }
 }
 }
-if(hp)window.open('https://wa.me/62'+hp.slice(1)+'?text='+encodeURIComponent(tabel));
+if(hp)location.href='whatsapp://send?phone=62'+hp.slice(1)+'&text='+encodeURIComponent(tabel);
 else alert(tabel);
 }
 },true);
