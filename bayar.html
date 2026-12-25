@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bayar PASARIN</title>
+<style>
+body{font-family:Arial;text-align:center;padding:30px;background:#f4fbf5;color:#17351f}
+h1{font-size:42px;color:#159947}
+button{background:#159947;color:#fff;border:0;padding:18px 30px;font-size:22px;font-weight:bold;border-radius:14px;width:100%}
+</style>
+<h2>🛒 PASARIN Koja</h2>
+<p>Total yang harus dibayar:</p>
+<h1 id="t">Rp0</h1>
+<button onclick="alert('Ini masih mode tes, QRIS aslinya nyusul pas Midtrans disetujui')">BAYAR QRIS</button>
+<p>Atau bayar tunai pas barang sampai (COD)</p>
+<script>
+let n=+new URLSearchParams(location.search).get('total')||0;
+document.getElementById('t').textContent='Rp'+n.toLocaleString('id-ID');
+</script>
