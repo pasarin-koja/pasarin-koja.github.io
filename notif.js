@@ -22,3 +22,4 @@ async function mulaiBunyi(){if(ngulang)return;ngulang=true;while(ngulang){await 
 document.addEventListener("click",()=>{ngulang=false;bunyi.pause();speechSynthesis.cancel();});
 function tet(){return new Promise(r=>{bunyi.currentTime=0;bunyi.onended=r;bunyi.play().catch(r);});}
 function gemini(){return Promise.resolve();}
+if(typeof dering==="function")dering=function(){mulaiBunyi();};
