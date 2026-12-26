@@ -342,3 +342,24 @@ else alert(tabel);
 });
 },1000);
 </script>
+<style>
+body{font-size:18px!important;line-height:1.5!important;padding:12px!important}
+.c{border-radius:16px!important;padding:16px!important;margin:12px 0!important;box-shadow:0 2px 8px #0002}
+#map{height:280px!important;margin:10px 0!important;z-index:1!important}
+button,a{font-size:17px!important;padding:16px!important;border-radius:14px!important;margin:8px 0!important}
+.btnTabel,.btn-tabel-harga,.tombol-tabel{background:#f59e0b!important}
+</style>
+<script>
+setInterval(()=>{
+  document.querySelectorAll('div').forEach(k=>{
+    let lihat={};
+    k.querySelectorAll(':scope > button, :scope > a').forEach(b=>{
+      let t=(b.innerText||'').trim().toUpperCase();
+      if(!t)return;
+      if(t.includes('TABEL HARGA'))t='TABEL HARGA';
+      if(lihat[t])b.style.display='none';
+      else lihat[t]=1;
+    });
+  });
+},800);
+</script>
