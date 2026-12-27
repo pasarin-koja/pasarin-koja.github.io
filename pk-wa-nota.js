@@ -33,6 +33,6 @@ rec.onstop=()=>{blob=new Blob(chunks,{type:rec.mimeType});btnR.style.display='no
 rec.start();btnR.textContent='⏹ STOP REKAM';
 }else if(rec.state=='recording'){rec.stop()}
 };btnS.onclick=async()=>{
-
+let file=new File([blob],'nota-video.webm',{type:blob.type});let teks=hasil.innerText;
 btnS.disabled=false;btnS.textContent='📤 KIRIM VIDEO';btnS.onclick=async()=>{try{await navigator.share({files:[file],text:teks})}catch(e){alert('Gagal: '+e.message)}};
 };
