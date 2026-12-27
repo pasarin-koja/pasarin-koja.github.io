@@ -363,3 +363,60 @@ setInterval(()=>{
   });
 },800);
 </script>
+<script>
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button,a');if(!b)return;
+ if(!(b.innerText||'').toUpperCase().includes('TABEL HARGA'))return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ let kartu=b;while(kartu&&!(kartu.innerText||'').match(/08\d{8,13}/))kartu=kartu.parentElement;
+ kartu=kartu||document.body;
+ let hp=(kartu.innerText.match(/08\d{8,13}/)||[])[0]||'';
+ let ongkir=12000,jarakTxt='jarak belum ketemu, ongkir dasar';
+ let link=[...kartu.querySelectorAll('a')].map(a=>a.href).join(' ');
+ let m=link.match(/(-?\d+\.\d+)[,%20]+(-?\d+\.\d+)/);
+ if(m&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{
+   let R=6371,dLa=(m[1]-p.coords.latitude)*Math.PI/180,dLo=(m[2]-p.coords.longitude)*Math.PI/180;
+   let a=Math.sin(dLa/2)**2+Math.cos(p.coords.latitude*Math.PI/180)*Math.cos(m[1]*Math.PI/180)*Math.sin(dLo/2)**2;
+   let km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+   ongkir=12000+Math.max(0,Math.ceil(km-2))*1500;
+   jarakTxt=km.toFixed(1)+' km';
+   document.getElementById('pkOngkir').innerText='Jarak '+jarakTxt+' | Ongkir Rp'+ongkir.toLocaleString('id-ID');
+ },()=>{});
+ let d=document.createElement('div');
+ d.style='position:fixed;inset:0;background:#fff;z-index:99999;padding:20px;overflow:auto';
+ d.innerHTML=`<h2>🎤 Rekam Suara Penjual</h2>
+ <p>Penjual sebut begini: <b>Ayam 40000, Beras 15000</b></p>
+ <p id="pkOngkir">${jarakTxt} | Ongkir Rp12.000</p>
+ <button id="pkMic" style="background:red;color:#fff;width:100%">🔴 MULAI REKAM</button>
+ <textarea id="pkHasil" readonly placeholder="Suara penjual jadi tulisan di sini, driver tidak bisa edit" style="width:100%;height:140px;margin:15px 0;font-size:18px"></textarea>
+ <div id="pkTabel"></div>
+ <button id="pkKirim" style="background:green;color:#fff;width:100%">KIRIM KE WHATSAPP PEMBELI</button>
+ <button onclick="this.parentElement.remove()" style="width:100%;margin-top:10px">BATAL</button>`;
+ document.body.appendChild(d);
+ let items=[];
+ d.querySelector('#pkMic').onclick=()=>{
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return alert('Browser ini tidak bisa rekam suara, pakai Chrome');
+  let r=new SR();r.lang='id-ID';r.interimResults=true;r.continuous=true;
+  r.onresult=ev=>{
+   let teks='';for(let x of ev.results)teks+=x[0].transcript+' ';
+   d.querySelector('#pkHasil').value=teks;
+   items=[];let re=/([a-zA-Z ]+?)\s*(\d[\d.]*)/g,g;
+   while(g=re.exec(teks)){let h=+g[2].replace(/\./g,'');if(h>=500)items.push([g[1].trim(),h]);}
+   d.querySelector('#pkTabel').innerHTML='<table border="1" width="100%">'+items.map(x=>`<tr><td>${x[0]}</td><td>Rp${x[1].toLocaleString('id-ID')}</td></tr>`).join('')+'</table>';
+  };
+  r.onerror=()=>alert('Mikrofon ditolak, izinkan dulu ya');
+  r.start();d.querySelector('#pkMic').innerText='🔴 SEDANG MEREKAM, KLIK LAGI BUAT BERHENTI';
+  d.querySelector('#pkMic').onclick=()=>r.stop();
+ };
+ d.querySelector('#pkKirim').onclick=()=>{
+  if(!items.length)return alert('Belum ada harga yang kerekam');
+  let total=ongkir+items.reduce((s,x)=>s+x[1],0);
+  let tabel='*NOTA PASARIN KOJA*\n'+items.map(x=>x[0]+' = Rp'+x[1].toLocaleString('id-ID')).join('\n');
+  tabel+='\nOngkir = Rp'+ongkir.toLocaleString('id-ID')+'\n*TOTAL = Rp'+total.toLocaleString('id-ID')+'*';
+  tabel+='\n\nBayar QRIS: https://pasarin-koja.github.io/qris.html';
+  if(hp)location.href='whatsapp://send?phone=62'+hp.slice(1)+'&text='+encodeURIComponent(tabel);
+  else alert(tabel);
+ };
+},true);
+</script>
