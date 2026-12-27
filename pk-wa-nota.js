@@ -40,6 +40,6 @@ try{
 if(navigator.canShare&&navigator.canShare({files:[file]})){
 await navigator.share({files:[file],text:teks,title:'Nota Video'});
 }else{alert('HP ini tidak bisa kirim video langsung, nota teks dikirim saja');window.open('https://wa.me/?text='+encodeURIComponent(teks))}
-}catch(e){}catch(e){alert('Gagal: '+e.message)}}
+}catch(e){alert('Gagal: '+e.message)}
 };
 };
