@@ -33,7 +33,7 @@ rec.onstop=()=>{blob=new Blob(chunks,{type:rec.mimeType});btnR.style.display='no
 rec.start();btnR.textContent='⏹ STOP REKAM';
 }else if(rec.state=='recording'){rec.stop()}
 };btnS.onclick=async()=>{
-alert('Video TIDAK diunduh. Setelah ini pilih WhatsApp, lalu pilih nomor pembeli.');
+
 let teks='NOTA PASARIN KOJA\n'+items.map(i=>i.nama+' : Rp'+i.harga.toLocaleString('id-ID')).join('\n')+'\nOngkir : Rp'+ongkir.toLocaleString('id-ID')+'\nTOTAL Rp'+total().toLocaleString('id-ID');
 let file=new File([blob],'nota-video.webm',{type:blob.type});
 try{
