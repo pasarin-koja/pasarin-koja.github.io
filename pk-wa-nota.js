@@ -35,4 +35,4 @@ rec.start();btnR.textContent='⏹ STOP REKAM';
 };btnS.onclick=async()=>{
 let file=new File([blob],'nota-video.webm',{type:blob.type});let teks=hasil.innerText;
 btnS.disabled=false;btnS.textContent='📤 KIRIM VIDEO';btnS.onclick=async()=>{try{await navigator.share({files:[file],text:teks})}catch(e){alert('Gagal: '+e.message)}};
-};
+};}
