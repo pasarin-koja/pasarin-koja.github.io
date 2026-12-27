@@ -438,3 +438,24 @@ pkKirimNotaWA({items:items,total:items.reduce((s,x)=>s+x.harga,0)});
 };
 },500);
 </script>
+<script src="pk-wa-nota.js?v=3"></script>
+<script>
+setInterval(()=>{
+let mic=document.getElementById('pkMic');
+let kirim=document.getElementById('pkKirim');
+let vid=document.getElementById('pkVideo');
+if(mic)mic.style.display='none';
+if(kirim)kirim.style.display='none';
+if(vid&&!vid.dataset.langsung){
+vid.dataset.langsung='1';
+vid.textContent='🎥 MULAI REKAM VIDEO PENJUAL';
+vid.style.background='red';
+vid.onclick=()=>{
+let ongkir=12000;
+let t=document.getElementById('pkOngkir');
+if(t&&t.innerText.includes('Ongkir Rp'))ongkir=+t.innerText.split('Ongkir Rp')[1].replace(/\D/g,'')||12000;
+pkRekamLangsung(ongkir);
+};
+}
+},300);
+</script>
