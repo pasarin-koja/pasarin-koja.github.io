@@ -34,12 +34,5 @@ rec.start();btnR.textContent='⏹ STOP REKAM';
 }else if(rec.state=='recording'){rec.stop()}
 };btnS.onclick=async()=>{
 
-let teks='NOTA PASARIN KOJA\n'+items.map(i=>i.nama+' : Rp'+i.harga.toLocaleString('id-ID')).join('\n')+'\nOngkir : Rp'+ongkir.toLocaleString('id-ID')+'\nTOTAL Rp'+total().toLocaleString('id-ID');
-let file=new File([blob],'nota-video.webm',{type:blob.type});
-try{
-if(navigator.canShare&&navigator.canShare({files:[file]})){
-await navigator.share({files:[file],text:teks,title:'Nota Video'});
-}else{alert('HP ini tidak bisa kirim video langsung, nota teks dikirim saja');window.open('https://wa.me/?text='+encodeURIComponent(teks))}
-}catch(e){alert('Gagal: '+e.message)}
-};
+btnS.disabled=false;btnS.textContent='📤 KIRIM VIDEO';btnS.onclick=async()=>{try{await navigator.share({files:[file],text:teks})}catch(e){alert('Gagal: '+e.message)}};
 };
