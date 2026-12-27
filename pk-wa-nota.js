@@ -16,7 +16,7 @@ btnR.onclick=async()=>{
 try{
 if(!rec){
 btnR.textContent='MEMBUKA KAMERA...';
-stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:'environment',width:{ideal:640},height:{ideal:480}}});
+stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});
 vid.srcObject=stream;await vid.play();
 let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
@@ -28,6 +28,7 @@ while(g=re.exec(teks)){let h=+g[2].replace(/\./g,'');let n=g[1].trim().replace(/
 tampil();
 };
 sr.onerror=()=>{};
+sr.onend=()=>{if(jalan)try{sr.start()}catch(e){}};
 try{sr.start()}catch(e){}
 }
 let c=document.createElement('canvas');c.width=540;c.height=720;let x=c.getContext('2d');
@@ -43,8 +44,8 @@ x.fillText('Ongkir',24,y);x.fillText('Rp'+ongkir.toLocaleString('id-ID'),360,y);
 x.font='bold 27px sans-serif';x.fillText('TOTAL Rp'+total().toLocaleString('id-ID'),24,y+10);
 raf=requestAnimationFrame(gambar);
 })();
-let gabung=new MediaStream([...c.captureStream(20).getVideoTracks(),...stream.getAudioTracks()]);
-let tipe=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+let gabung=new MediaStream(c.captureStream(20).getVideoTracks());
+let tipe=['video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
 rec=new MediaRecorder(gabung,tipe?{mimeType:tipe}:undefined);chunks=[];
 rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 rec.onstop=()=>{jalan=false;if(raf)cancelAnimationFrame(raf);if(sr)try{sr.stop()}catch(e){}blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});btnR.textContent='SELESAI, VIDEO SIAP';btnR.disabled=true;btnS.style.display='block';tampil();if(stream)stream.getTracks().forEach(t=>t.stop())};
@@ -54,7 +55,12 @@ rec.start(500);btnR.textContent='⏹ BERHENTI REKAM';
 };
 btnS.onclick=async()=>{
 if(!blob)return alert('Videonya belum jadi om');
-if(!items.length)return alert('Harga belum kedengaran om, rekam ulang ya');
+if(!items.length){
+let isi=prompt('Suara belum kedengaran om, tulis begini:\nAyam=40000, Beras=15000');
+if(!isi)return;
+isi.split(',').forEach(x=>{let p=x.split('=');if(p.length>1)items.push({nama:p[0].trim(),harga:parseInt(p[1].replace(/\D/g,''))||0})});
+tampil();
+}
 let ext=blob.type.includes('mp4')?'mp4':'webm';
 let f=new File([blob],'nota-pasarin.'+ext,{type:blob.type});
 let teks='*NOTA PASARIN KOJA*\n'+items.map(i=>i.nama+' : Rp'+i.harga.toLocaleString('id-ID')).join('\n')+'\nOngkir : Rp'+ongkir.toLocaleString('id-ID')+'\n*TOTAL : Rp'+total().toLocaleString('id-ID')+'*\n\nBayar QRIS di sini:\nhttps://pasarin-koja.github.io/qris.html';
