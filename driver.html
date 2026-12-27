@@ -420,3 +420,21 @@ document.addEventListener('click',e=>{
  };
 },true);
 </script>
+<script src="pk-wa-nota.js"></script>
+<script>
+setInterval(()=>{
+let k=document.getElementById('pkKirim');
+if(!k||document.getElementById('pkVideo'))return;
+let b=document.createElement('button');
+b.id='pkVideo';b.textContent='🎥 REKAM VIDEO NOTA';
+b.style='background:#7c3aed;color:#fff;width:100%;padding:16px;border:0;border-radius:12px;font-weight:bold;margin:10px 0';
+k.before(b);
+b.onclick=()=>{
+let items=[...document.querySelectorAll('#pkTabel tr')].map(tr=>({nama:tr.cells[0].innerText,harga:+tr.cells[1].innerText.replace(/\D/g,'')}));
+if(!items.length)return alert('Rekam suara penjual dulu om');
+let ongkir=+document.getElementById('pkOngkir').innerText.split('Ongkir Rp')[1].replace(/\D/g,'');
+items.push({nama:'Ongkir',harga:ongkir});
+pkKirimNotaWA({items:items,total:items.reduce((s,x)=>s+x.harga,0)});
+};
+},500);
+</script>
