@@ -9,7 +9,7 @@ let items=[],rec=null,chunks=[],blob=null,stream=null,raf=null,jalan=false,sr=nu
 function total(){return ongkir+items.reduce((s,x)=>s+x.harga,0)}
 function tampil(){hasil.innerHTML=items.map(i=>'<p>'+i.nama+' : Rp'+i.harga.toLocaleString('id-ID')+'</p>').join('')+'<p>Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'</p><b>TOTAL Rp'+total().toLocaleString('id-ID')+'</b>'}
 tampil();
-d.querySelector('#pkX').onclick=()=>{jalan=false;if(raf)cancelAnimationFrame(raf);if(sr)try{sr.stop()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());d.remove()};btnR.onclick=async()=>{
+btnR.onclick=async()=>{
 if(!rec){
 try{
 stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:true});
