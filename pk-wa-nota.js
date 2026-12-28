@@ -1,39 +1,57 @@
+window.pkParseNota=function(txt){
+txt=(''+txt).toLowerCase().replace(/rp\.?/g,' ').replace(/,/g,' ');
+const W={'nol':0,'satu':1,'dua':2,'tiga':3,'empat':4,'lima':5,'enam':6,'tujuh':7,'delapan':8,'sembilan':9,'sepuluh':10,'sebelas':11,'dua belas':12,'tiga belas':13,'empat belas':14,'lima belas':15,'enam belas':16,'tujuh belas':17,'delapan belas':18,'sembilan belas':19,'dua puluh':20,'tiga puluh':30,'empat puluh':40,'lima puluh':50,'enam puluh':60,'tujuh puluh':70,'delapan puluh':80,'sembilan puluh':90,'seratus':100};
+const NUM='(?:\\d[\\d.]*|'+Object.keys(W).sort((a,b)=>b.length-a.length).join('|')+')';
+function val(s){s=s.trim();if(/^\\d/.test(s))return parseInt(s.replace(/\\D/g,''));if(W[s]!=null)return W[s];let p=s.split(' ');return p.reduce((a,x)=>a+(W[x]||0),0)}
+let items=[],re=new RegExp('([a-z][a-z ]*?)(?:\\s+('+NUM+')\\s*(?:biji|pcs|buah|kg|kilo|bungkus|porsi|ekor|liter))?\\s+('+NUM+')\\s*(ribu|rb)?(?=\\s|$)','g'),m;
+while((m=re.exec(txt))){
+let nama=m[1].trim().replace(/^(dan|terus|lalu|sama)\\s+/,'');
+let harga=val(m[3]);if(m[4])harga*=1000;
+if(nama&&harga>=100&&harga<1000000)items.push({nama:nama+(m[2]?' x'+val(m[2]):''),harga:harga});
+}
+return items;
+};
 window.pkRekamLangsung=function(ongkir){
 ongkir=ongkir||12000;
 let d=document.createElement('div');
 d.style='position:fixed;inset:0;background:#fff;z-index:999999;padding:16px;overflow:auto;font-family:sans-serif';
-d.innerHTML='<h3>🎥 Rekam Video Penjual</h3><p>Penjual sebut: <b>Ayam 40000, Beras 15000</b></p><video id="pkCam" autoplay muted playsinline style="width:100%;background:#000;border-radius:12px"></video><div id="pkHasilVideo" style="font-size:18px;margin:12px 0"></div><button id="pkR" style="width:100%;padding:18px;background:red;color:#fff;border:0;border-radius:10px;font-size:18px">🔴 MULAI REKAM VIDEO</button><button id="pkS" style="width:100%;padding:18px;margin-top:10px;background:#25D366;color:#fff;border:0;border-radius:10px;font-size:18px;display:none">KIRIM VIDEO NOTA KE WHATSAPP</button><button id="pkX" style="width:100%;padding:12px;margin-top:10px">Tutup</button>';
+d.innerHTML='<h3>🎥 Rekam Video Penjual</h3><p>Penjual sebut: <b>Tahu 12 biji 15 ribu</b></p><video id="pkCam" autoplay muted playsinline style="width:100%;background:#000;border-radius:12px"></video><div id="pkHasilVideo" style="font-size:18px;margin:12px 0"></div><button id="pkR" style="width:100%;padding:18px;background:red;color:#fff;border:0;border-radius:10px;font-size:18px">🔴 MULAI REKAM VIDEO</button><button id="pkS" style="width:100%;padding:18px;margin-top:10px;background:#25D366;color:#fff;border:0;border-radius:10px;font-size:18px;display:none">KIRIM VIDEO NOTA KE WHATSAPP</button><button id="pkX" style="width:100%;padding:12px;margin-top:10px">Tutup</button>';
 document.body.appendChild(d);
 let btnR=d.querySelector('#pkR'),btnS=d.querySelector('#pkS'),vid=d.querySelector('#pkCam'),hasil=d.querySelector('#pkHasilVideo');
-let items=[],rec=null,chunks=[],blob=null,stream=null,raf=null,jalan=false,sr=null;
-function total(){return ongkir+items.reduce((s,x)=>s+x.harga,0)}
-function tampil(){hasil.innerHTML=items.map(i=>'<p>'+i.nama+' : Rp'+i.harga.toLocaleString('id-ID')+'</p>').join('')+'<p>Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'</p><b>TOTAL Rp'+total().toLocaleString('id-ID')+'</b>'}
-tampil();
+let rec=null,chunks=[],blob=null,stream=null,sr=null,txt='';
+function tampil(items){
+let tot=ongkir+items.reduce((s,x)=>s+x.harga,0);
+hasil.innerHTML=items.map(i=>'<p>'+i.nama+' : Rp'+i.harga.toLocaleString('id-ID')+'</p>').join('')+'<p>Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'</p><b>TOTAL Rp'+tot.toLocaleString('id-ID')+'</b>';
+}
+tampil([]);
+d.querySelector('#pkX').onclick=()=>{try{if(sr)sr.stop()}catch(e){}try{if(stream)stream.getTracks().forEach(t=>t.stop())}catch(e){}d.remove()};
 btnR.onclick=async()=>{
 if(!rec){
-try{
-stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:true});
-vid.srcObject=stream;
-}catch(e){alert('Kamera ditolak: '+e.message);return}
-items=[];tampil();
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:true});vid.srcObject=stream}
+catch(e){alert('Kamera ditolak: '+e.message);return}
+txt='';
 let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
 sr=new SR();sr.lang='id-ID';sr.continuous=true;sr.interimResults=false;
-sr.onresult=e=>{
-let t=e.results[e.results.length-1][0].transcript.toLowerCase();
-let m=t.match(/^(.+)\s+(\d[\d.]*)\s*(ribu|rb)?$/);
-if(m){let h=parseInt(m[2].replace(/\D/g,''));if(m[3])h*=1000;if(h>0&&h<1000000){items.push({nama:m[1].trim(),harga:h});tampil()}}
-};
-sr.onend=()=>{if(window.pkDengar)try{sr.start()}catch(x){}};
+sr.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)txt+=' '+e.results[i][0].transcript};
+sr.onend=()=>{if(rec&&rec.state=='recording')try{sr.start()}catch(x){}};
 sr.onerror=e=>{if(e.error!='no-speech'&&e.error!='aborted')alert('Suara error: '+e.error)};
+try{sr.start()}catch(e){}
 }
 chunks=[];rec=new MediaRecorder(stream);
 rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{blob=new Blob(chunks,{type:rec.mimeType});btnR.style.display='none';btnS.style.display='block';stream.getTracks().forEach(t=>t.stop());window.pkDengar=true;alert('Driver ngomong nota, contoh: tahu 12 biji 15000');if(sr)try{sr.start()}catch(x){}};
+rec.onstop=()=>{
+blob=new Blob(chunks,{type:rec.mimeType});
+try{if(sr)sr.stop()}catch(e){}
+stream.getTracks().forEach(t=>t.stop());vid.style.display='none';
+setTimeout(()=>{alert(txt);tampil(window.pkParseNota(txt))},600);
+btnR.style.display='none';btnS.style.display='block';
+};
 rec.start();btnR.textContent='⏹ STOP REKAM';
 }else if(rec.state=='recording'){rec.stop()}
-btnS.onclick=async()=>{window.pkDengar=false;if(sr)try{sr.stop()}catch(x){}
-let file=new File([blob],'nota-video.webm',{type:'video/webm'});let teks=hasil.innerText;
-btnS.disabled=false;btnS.textContent='KIRIM VIDEO';btnS.onclick=async()=>{try{await navigator.share({files:[file],text:teks})}catch(e){alert('Gagal: '+e.message)}};
-
-};}}
+};
+btnS.onclick=async()=>{
+let file=new File([blob],'nota-video.webm',{type:blob.type||'video/webm'});
+try{await navigator.share({files:[file],text:hasil.innerText})}catch(e){if(e.name!='AbortError')alert('Gagal: '+e.message)}
+};
+};
