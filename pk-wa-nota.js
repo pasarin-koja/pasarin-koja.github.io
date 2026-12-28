@@ -2,7 +2,7 @@ window.pkParseNota=function(txt){
 txt=(''+txt).toLowerCase().replace(/rp\.?/g,' ').replace(/,/g,' ');
 const W={'nol':0,'satu':1,'dua':2,'tiga':3,'empat':4,'lima':5,'enam':6,'tujuh':7,'delapan':8,'sembilan':9,'sepuluh':10,'sebelas':11,'dua belas':12,'tiga belas':13,'empat belas':14,'lima belas':15,'enam belas':16,'tujuh belas':17,'delapan belas':18,'sembilan belas':19,'dua puluh':20,'tiga puluh':30,'empat puluh':40,'lima puluh':50,'enam puluh':60,'tujuh puluh':70,'delapan puluh':80,'sembilan puluh':90,'seratus':100};
 const NUM='(?:\\d[\\d.]*|'+Object.keys(W).sort((a,b)=>b.length-a.length).join('|')+')';
-function val(s){s=s.trim();if(/^\\d/.test(s))return parseInt(s.replace(/\\D/g,''));if(W[s]!=null)return W[s];let p=s.split(' ');return p.reduce((a,x)=>a+(W[x]||0),0)}
+function val(s){s=s.trim();if(/^\\d/.test(s))return parseInt(s.replace(/\\D/g,''));if(W[s]!=null)return W[s];return s.split(' ').reduce((a,x)=>a+(W[x]||0),0)}
 let items=[],re=new RegExp('([a-z][a-z ]*?)(?:\\s+('+NUM+')\\s*(?:biji|pcs|buah|kg|kilo|bungkus|porsi|ekor|liter))?\\s+('+NUM+')\\s*(ribu|rb)?(?=\\s|$)','g'),m;
 while((m=re.exec(txt))){
 let nama=m[1].trim().replace(/^(dan|terus|lalu|sama)\\s+/,'');
@@ -13,9 +13,10 @@ return items;
 };
 window.pkRekamLangsung=function(ongkir){
 ongkir=ongkir||12000;
+let hp=((document.body.innerText.match(/08\d{8,13}/)||[])[0]||'').replace(/^0/,'62');
 let d=document.createElement('div');
 d.style='position:fixed;inset:0;background:#fff;z-index:999999;padding:16px;overflow:auto;font-family:sans-serif';
-d.innerHTML='<h3>🎥 Rekam Video Penjual</h3><p>Penjual sebut: <b>Tahu 12 biji 15 ribu</b></p><video id="pkCam" autoplay muted playsinline style="width:100%;background:#000;border-radius:12px"></video><div id="pkHasilVideo" style="font-size:18px;margin:12px 0"></div><button id="pkR" style="width:100%;padding:18px;background:red;color:#fff;border:0;border-radius:10px;font-size:18px">🔴 MULAI REKAM VIDEO</button><button id="pkS" style="width:100%;padding:18px;margin-top:10px;background:#25D366;color:#fff;border:0;border-radius:10px;font-size:18px;display:none">KIRIM VIDEO NOTA KE WHATSAPP</button><button id="pkX" style="width:100%;padding:12px;margin-top:10px">Tutup</button>';
+d.innerHTML='<h3>🎥 Rekam Video Penjual</h3><p>Penjual sebut: <b>Tahu 12 biji 15 ribu</b></p><video id="pkCam" autoplay muted playsinline style="width:100%;background:#000;border-radius:12px"></video><div id="pkHasilVideo" style="font-size:18px;margin:12px 0"></div><button id="pkR" style="width:100%;padding:18px;background:red;color:#fff;border:0;border-radius:10px;font-size:18px">🔴 MULAI REKAM VIDEO</button><button id="pkS" style="width:100%;padding:18px;margin-top:10px;background:#25D366;color:#fff;border:0;border-radius:10px;font-size:18px;display:none">KIRIM NOTA + VIDEO KE WHATSAPP</button><button id="pkX" style="width:100%;padding:12px;margin-top:10px">Tutup</button>';
 document.body.appendChild(d);
 let btnR=d.querySelector('#pkR'),btnS=d.querySelector('#pkS'),vid=d.querySelector('#pkCam'),hasil=d.querySelector('#pkHasilVideo');
 let rec=null,chunks=[],blob=null,stream=null,sr=null,txt='';
@@ -51,7 +52,21 @@ rec.start();btnR.textContent='⏹ STOP REKAM';
 }else if(rec.state=='recording'){rec.stop()}
 };
 btnS.onclick=async()=>{
-let file=new File([blob],'nota-video.webm',{type:blob.type||'video/webm'});
-try{await navigator.share({files:[file],text:hasil.innerText})}catch(e){if(e.name!='AbortError')alert('Gagal: '+e.message)}
+if(!hp){alert('Nomor customer ora ketemu');return}
+btnS.disabled=true;btnS.textContent='⏳ UPLOAD VIDEO...';
+try{
+let fd=new FormData();
+fd.append('reqtype','fileupload');
+fd.append('time','72h');
+fd.append('fileToUpload',new File([blob],'nota.webm',{type:blob.type||'video/webm'}));
+let r=await fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:fd});
+let link=(await r.text()).trim();
+if(!link.startsWith('http'))throw new Error(link||'upload gagal');
+let pesen='🧾 *NOTA PASARKILAT*\n'+hasil.innerText+'\n\n🎥 Video penjual:\n'+link;
+location.href='https://wa.me/'+hp+'?text='+encodeURIComponent(pesen);
+}catch(e){
+btnS.disabled=false;btnS.textContent='KIRIM NOTA + VIDEO KE WHATSAPP';
+alert('Upload gagal: '+e.message);
+}
 };
 };
