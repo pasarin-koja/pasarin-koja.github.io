@@ -24,15 +24,15 @@ let t=e.results[e.results.length-1][0].transcript.toLowerCase();
 let m=t.match(/(.+?)\s+(\d[\d.\s]*)\s*(ribu|rb)?/);
 if(m){let h=parseInt(m[2].replace(/\D/g,''));if(m[3])h*=1000;if(h>0&&h<1000000){items.push({nama:m[1].trim(),harga:h});tampil()}}
 };
-sr.onend=()=>{if(rec&&rec.state=='recording')try{sr.start()}catch(x){}};
-try{sr.start()}catch(x){}
-sr.onerror=e=>alert('Suara error: '+e.error);}
+sr.onend=()=>{if(rec&&rec.state=='recording')try{sr.start()}catch(x){}};sr.onend=()=>{if(window.pkDengar)try{sr.start()}catch(x){}};
+sr.onerror=e=>{if(e.error!='no-speech'&&e.error!='aborted')alert('Suara error: '+e.error)};
+}
 chunks=[];rec=new MediaRecorder(stream);
 rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{blob=new Blob(chunks,{type:rec.mimeType});btnR.style.display='none';btnS.style.display='block';if(sr)try{sr.stop()}catch(x){}};
+rec.onstop=()=>{blob=new Blob(chunks,{type:rec.mimeType});btnR.style.display='none';btnS.style.display='block';stream.getTracks().forEach(t=>t.stop());window.pkDengar=true;alert('Driver ngomong nota, contoh: tahu 12 biji 15000');if(sr)try{sr.start()}catch(x){}};
 rec.start();btnR.textContent='⏹ STOP REKAM';
 }else if(rec.state=='recording'){rec.stop()}
-};btnS.onclick=async()=>{
+btnS.onclick=async()=>{window.pkDengar=false;if(sr)try{sr.stop()}catch(x){}const file=new File([blob],'nota.webm',{type:blob.type});
 let file=new File([blob],'nota-video.webm',{type:'video/webm'});let teks=hasil.innerText;
 btnS.disabled=false;btnS.textContent='KIRIM VIDEO';btnS.onclick=async()=>{try{await navigator.share({files:[file],text:teks})}catch(e){alert('Gagal: '+e.message)}};
 
