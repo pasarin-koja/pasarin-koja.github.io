@@ -34,6 +34,6 @@ rec.start();btnR.textContent='⏹ STOP REKAM';
 }else if(rec.state=='recording'){rec.stop()}
 };btnS.onclick=async()=>{
 let file=new File([blob],'nota-video.webm',{type:'video/webm'});let teks=hasil.innerText;
-btnS.disabled=false;btnS.textContent='KIRIM VIDEO';btnS.onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){alert('Gagal: '+e.message)}};
-btnS.disabled=false;btnS.textContent='KIRIM VIDEO';btnS.onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){alert('Gagal: '+e.message)}};
+btnS.disabled=false;btnS.textContent='KIRIM VIDEO';btnS.onclick=async()=>{try{await navigator.share({files:[file],text:teks})}catch(e){alert('Gagal: '+e.message)}};
+
 };}
