@@ -21,7 +21,7 @@ if(SR){
 sr=new SR();sr.lang='id-ID';sr.continuous=true;sr.interimResults=false;
 sr.onresult=e=>{
 let t=e.results[e.results.length-1][0].transcript.toLowerCase();
-let m=t.match(/(.+?)\s+(\d[\d.\s]*)\s*(ribu|rb)?/);
+let m=t.match(/^(.+)\s+(\d[\d.]*)\s*(ribu|rb)?$/);
 if(m){let h=parseInt(m[2].replace(/\D/g,''));if(m[3])h*=1000;if(h>0&&h<1000000){items.push({nama:m[1].trim(),harga:h});tampil()}}
 };
 sr.onend=()=>{if(window.pkDengar)try{sr.start()}catch(x){}};
