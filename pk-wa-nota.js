@@ -26,7 +26,7 @@ if(m){let h=parseInt(m[2].replace(/\D/g,''));if(m[3])h*=1000;if(h>0&&h<1000000){
 };
 sr.onend=()=>{if(rec&&rec.state=='recording')try{sr.start()}catch(x){}};
 try{sr.start()}catch(x){}
-}
+sr.onerror=e=>alert('Suara error: '+e.error);}
 chunks=[];rec=new MediaRecorder(stream);
 rec.ondataavailable=e=>chunks.push(e.data);
 rec.onstop=()=>{blob=new Blob(chunks,{type:rec.mimeType});btnR.style.display='none';btnS.style.display='block';if(sr)try{sr.stop()}catch(x){}};
