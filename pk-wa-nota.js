@@ -70,9 +70,11 @@ if(!hp){alert('Nomor customer tidak ditemukan');return}
 btnS.disabled=true;btnS.textContent='⏳ UPLOAD VIDEO...';
 try{
 let fd=new FormData();
-fd.append('file',new File([blob],'nota.webm',{type:blob.type||'video/webm'}));
-let r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:fd});
-let j=await r.json();let link=j.data.url.replace('tmpfiles.org/','tmpfiles.org/dl/');
+fd.append('reqtype','fileupload');
+fd.append('time','72h');
+fd.append('fileToUpload',new File([blob],'nota.webm',{type:blob.type||'video/webm'}));
+let r=await fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:fd});
+let link=(await r.text()).trim();
 if(!link.startsWith('http'))throw new Error(link||'upload gagal');
 let pesen='🧾 *NOTA PASARIN*\n'+notaText+'\n\n🎥 Video penjual:\n'+link;
 location.href='https://wa.me/'+hp+'?text='+encodeURIComponent(pesen);
