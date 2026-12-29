@@ -16,34 +16,40 @@ ongkir=ongkir||12000;
 let hp=((document.body.innerText.match(/08\d{8,13}/)||[])[0]||'').replace(/^0/,'62');
 let d=document.createElement('div');
 d.style='position:fixed;inset:0;background:#fff;z-index:999999;padding:16px;overflow:auto;font-family:sans-serif';
-d.innerHTML='<h3>🎥 Rekam Video Penjual</h3><p>Penjual sebut: <b>nama barang, jumlah, harga</b></p><video id="pkCam" autoplay muted playsinline style="width:100%;background:#000;border-radius:12px"></video><div id="pkHasilVideo" style="font-size:18px;margin:12px 0"></div><button id="pkR" style="width:100%;padding:18px;background:red;color:#fff;border:0;border-radius:10px;font-size:18px">🔴 MULAI REKAM VIDEO</button><button id="pkS" style="width:100%;padding:18px;margin-top:10px;background:#25D366;color:#fff;border:0;border-radius:10px;font-size:18px;display:none">KIRIM NOTA + VIDEO KE WHATSAPP</button><button id="pkX" style="width:100%;padding:12px;margin-top:10px">Tutup</button>';
+d.innerHTML='<h3>🎥 Rekam Video Penjual</h3><p>Penjual sebut: <b>nama barang, jumlah, harga</b></p><video id="pkCam" autoplay muted playsinline style="width:100%;background:#000;border-radius:12px"></video><div id="pkHasilVideo" style="font-size:18px;margin:12px 0"></div><input id="pkManual" placeholder="Ketik manual: ayam 40000" style="width:100%;padding:14px;font-size:18px;box-sizing:border-box;border:2px solid #ccc;border-radius:10px"><button id="pkTambah" style="width:100%;padding:14px;margin-top:8px;background:#FF9800;color:#fff;border:0;border-radius:10px;font-size:18px">➕ TAMBAH BARANG</button><button id="pkR" style="width:100%;padding:18px;margin-top:10px;background:red;color:#fff;border:0;border-radius:10px;font-size:18px">🔴 MULAI REKAM VIDEO</button><button id="pkS" style="width:100%;padding:18px;margin-top:10px;background:#25D366;color:#fff;border:0;border-radius:10px;font-size:18px;display:none">KIRIM NOTA + VIDEO KE WHATSAPP</button><button id="pkX" style="width:100%;padding:12px;margin-top:10px">Tutup</button>';
 document.body.appendChild(d);
-let btnR=d.querySelector('#pkR'),btnS=d.querySelector('#pkS'),vid=d.querySelector('#pkCam'),hasil=d.querySelector('#pkHasilVideo');
-let rec=null,chunks=[],blob=null,stream=null,sr=null,txt='';
-function tampil(items){
+let btnR=d.querySelector('#pkR'),btnS=d.querySelector('#pkS'),vid=d.querySelector('#pkCam'),hasil=d.querySelector('#pkHasilVideo'),inp=d.querySelector('#pkManual');
+let rec=null,chunks=[],blob=null,stream=null,sr=null,txt='',manual=[];
+function tampil(){
+let items=window.pkParseNota(txt).concat(manual);
 let tot=ongkir+items.reduce((s,x)=>s+x.harga,0);
 hasil.innerHTML=(txt?'<p style="color:#666">Kebaca: '+txt+'</p>':'')+items.map(i=>'<p>'+i.nama+' : Rp'+i.harga.toLocaleString('id-ID')+'</p>').join('')+'<p>Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'</p><b>TOTAL Rp'+tot.toLocaleString('id-ID')+'</b>';
 }
-tampil([]);
+tampil();
+d.querySelector('#pkTambah').onclick=()=>{
+let it=window.pkParseNota(inp.value);
+if(!it.length){alert('Tulis ngene: ayam 40000');return}
+manual=manual.concat(it);inp.value='';tampil();
+};
 d.querySelector('#pkX').onclick=()=>{try{if(sr)sr.stop()}catch(e){}try{if(stream)stream.getTracks().forEach(t=>t.stop())}catch(e){}d.remove()};
 btnR.onclick=async()=>{
 if(!rec){
-try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:true});vid.srcObject=stream}
-catch(e){alert('Kamera ditolak: '+e.message);return}
 txt='';
 let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
 sr=new SR();sr.lang='id-ID';sr.continuous=true;sr.interimResults=true;
-sr.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;txt=t;tampil(window.pkParseNota(txt))};
-sr.onend=()=>{if(rec&&rec.state=='recording')try{sr.start()}catch(x){}else tampil(window.pkParseNota(txt))};
-sr.onerror=e=>{if(e.error!='no-speech'&&e.error!='aborted')hasil.innerHTML='<p style="color:red">Suara error: '+e.error+'</p>'};
+sr.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;txt=t;tampil()};
+sr.onend=()=>{if(rec&&rec.state=='recording')try{sr.start()}catch(x){}else tampil()};
+sr.onerror=e=>{if(e.error!='no-speech'&&e.error!='aborted')txt='(suara error: '+e.error+')';tampil()};
 try{sr.start()}catch(e){}
-}else{hasil.innerHTML='<p style="color:red">HP iki ora support baca suara</p>'}
+}else{txt='(browser iki ora support baca suara, ketik manual wae)';tampil()}
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:true});vid.srcObject=stream}
+catch(e){alert('Kamera ditolak: '+e.message);return}
 chunks=[];rec=new MediaRecorder(stream);
 rec.ondataavailable=e=>chunks.push(e.data);
 rec.onstop=()=>{
 blob=new Blob(chunks,{type:rec.mimeType});
-setTimeout(()=>{try{if(sr)sr.stop()}catch(e){}tampil(window.pkParseNota(txt))},1500);
+setTimeout(()=>{try{if(sr)sr.stop()}catch(e){}tampil()},1500);
 stream.getTracks().forEach(t=>t.stop());vid.style.display='none';
 btnR.style.display='none';btnS.style.display='block';
 };
