@@ -100,3 +100,4 @@ alert('Upload gagal, coba lagi: '+e.message);
 };
 async function uploadVideo(blob){let fd=new FormData();fd.append('file',blob,'nota.webm');fd.append('upload_preset','driver_upload');let r=await fetch('https://api.cloudinary.com/v1_1/ccxsvps0/video/upload',{method:'POST',body:fd});let j=await r.json();if(!j.secure_url)throw new Error((j.error&&j.error.message)||'Upload gagal');return j.secure_url;}
 async function uploadVideo(){let fd=new FormData();fd.append('file',blob,'nota.webm');fd.append('upload_preset','driver_upload');let r=await fetch('https://api.cloudinary.com/v1_1/ccxsvps0/video/upload',{method:'POST',body:fd});let j=await r.json();if(!j.secure_url)throw new Error((j.error&&j.error.message)||'Upload gagal');return j.secure_url;}
+async function uploadVideo(){throw new Error('TES37 ukuran video '+(typeof blob!=='undefined'&&blob?blob.size:'KOSONG'));}
