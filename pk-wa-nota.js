@@ -6,7 +6,7 @@ function val(s){s=s.trim();if(/^\\d/.test(s))return parseInt(s.replace(/\\D/g,''
 let items=[],re=new RegExp('([a-z][a-z ]*?)(?:\\s+('+NUM+')\\s*(?:biji|pcs|buah|kg|kilo|bungkus|porsi|ekor|liter))?\\s+('+NUM+')\\s*(ribu|rb)?(?=\\s|$)','g'),m;
 while((m=re.exec(txt))){
 let nama=m[1].trim().replace(/^(dan|terus|lalu|sama)\\s+/,'');
-let harga=val(m[3]);if(m[4])harga*=1000;
+let harga=val(m[3]);if(m[4])harga*=1000;else if(harga>0&&harga<1000&&/\\d/.test(m[3])==false)harga*=1000;
 if(nama&&harga>=100&&harga<1000000)items.push({nama:nama+(m[2]?' x'+val(m[2]):''),harga:harga});
 }
 return items;
@@ -22,7 +22,7 @@ let btnR=d.querySelector('#pkR'),btnS=d.querySelector('#pkS'),vid=d.querySelecto
 let rec=null,chunks=[],blob=null,stream=null,sr=null,txt='';
 function tampil(items){
 let tot=ongkir+items.reduce((s,x)=>s+x.harga,0);
-hasil.innerHTML=items.map(i=>'<p>'+i.nama+' : Rp'+i.harga.toLocaleString('id-ID')+'</p>').join('')+'<p>Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'</p><b>TOTAL Rp'+tot.toLocaleString('id-ID')+'</b>';
+hasil.innerHTML=(txt?'<p style="color:#666">Kebaca: '+txt+'</p>':'')+items.map(i=>'<p>'+i.nama+' : Rp'+i.harga.toLocaleString('id-ID')+'</p>').join('')+'<p>Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'</p><b>TOTAL Rp'+tot.toLocaleString('id-ID')+'</b>';
 }
 tampil([]);
 d.querySelector('#pkX').onclick=()=>{try{if(sr)sr.stop()}catch(e){}try{if(stream)stream.getTracks().forEach(t=>t.stop())}catch(e){}d.remove()};
@@ -33,19 +33,18 @@ catch(e){alert('Kamera ditolak: '+e.message);return}
 txt='';
 let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
-sr=new SR();sr.lang='id-ID';sr.continuous=true;sr.interimResults=false;
-sr.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)txt+=' '+e.results[i][0].transcript};
-sr.onend=()=>{if(rec&&rec.state=='recording')try{sr.start()}catch(x){}};
-sr.onerror=e=>{if(e.error!='no-speech'&&e.error!='aborted')alert('Suara error: '+e.error)};
+sr=new SR();sr.lang='id-ID';sr.continuous=true;sr.interimResults=true;
+sr.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;txt=t;tampil(window.pkParseNota(txt))};
+sr.onend=()=>{if(rec&&rec.state=='recording')try{sr.start()}catch(x){}else tampil(window.pkParseNota(txt))};
+sr.onerror=e=>{if(e.error!='no-speech'&&e.error!='aborted')hasil.innerHTML='<p style="color:red">Suara error: '+e.error+'</p>'};
 try{sr.start()}catch(e){}
-}
+}else{hasil.innerHTML='<p style="color:red">HP iki ora support baca suara</p>'}
 chunks=[];rec=new MediaRecorder(stream);
 rec.ondataavailable=e=>chunks.push(e.data);
 rec.onstop=()=>{
 blob=new Blob(chunks,{type:rec.mimeType});
-try{if(sr)sr.stop()}catch(e){}
+setTimeout(()=>{try{if(sr)sr.stop()}catch(e){}tampil(window.pkParseNota(txt))},1500);
 stream.getTracks().forEach(t=>t.stop());vid.style.display='none';
-setTimeout(()=>{alert(txt);tampil(window.pkParseNota(txt))},600);
 btnR.style.display='none';btnS.style.display='block';
 };
 rec.start();btnR.textContent='⏹ STOP REKAM';
