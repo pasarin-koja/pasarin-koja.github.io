@@ -62,6 +62,26 @@ btnR.style.display='none';btnS.style.display='block';
 rec.start();btnR.textContent='⏹ STOP REKAM';
 }else if(rec.state=='recording'){rec.stop()}
 };
+async function uploadVideo(){
+let file=new File([blob],'nota.webm',{type:blob.type||'video/webm'});
+try{
+let fd=new FormData();
+fd.append('reqtype','fileupload');
+fd.append('fileToUpload',file);
+let r=await fetch('https://catbox.moe/user/api.php',{method:'POST',body:fd});
+let link=(await r.text()).trim();
+if(link.startsWith('http'))return link;
+throw new Error('catbox gagal');
+}catch(e){
+let fd=new FormData();
+fd.append('files[]',file);
+let r=await fetch('https://uguu.se/upload.php?output=json',{method:'POST',body:fd});
+let j=await r.json();
+let link=j.files&&j.files[0]&&j.files[0].url;
+if(link)return link;
+throw new Error('semua upload gagal');
+}
+}
 btnS.onclick=async()=>{
 if(!tambahManual())return;
 tampil();
@@ -69,18 +89,12 @@ if(!manual.length&&!window.pkParseNota(txt).length){alert('Barang belum ada, ket
 if(!hp){alert('Nomor customer tidak ditemukan');return}
 btnS.disabled=true;btnS.textContent='⏳ UPLOAD VIDEO...';
 try{
-let fd=new FormData();
-fd.append('reqtype','fileupload');
-fd.append('time','72h');
-fd.append('fileToUpload',new File([blob],'nota.webm',{type:blob.type||'video/webm'}));
-let r=await fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:fd});
-let link=(await r.text()).trim();
-if(!link.startsWith('http'))throw new Error(link||'upload gagal');
+let link=await uploadVideo();
 let pesen='🧾 *NOTA PASARIN*\n'+notaText+'\n\n🎥 Video penjual:\n'+link;
 location.href='https://wa.me/'+hp+'?text='+encodeURIComponent(pesen);
 }catch(e){
 btnS.disabled=false;btnS.textContent='3. KIRIM NOTA + VIDEO KE WHATSAPP';
-alert('Upload gagal: '+e.message);
+alert('Upload gagal, coba lagi: '+e.message);
 }
 };
 };
