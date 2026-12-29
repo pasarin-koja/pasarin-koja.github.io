@@ -16,14 +16,15 @@ ongkir=ongkir||12000;
 let hp=((document.body.innerText.match(/08\d{8,13}/)||[])[0]||'').replace(/^0/,'62');
 let d=document.createElement('div');
 d.style='position:fixed;inset:0;background:#fff;z-index:999999;padding:16px;overflow:auto;font-family:sans-serif';
-d.innerHTML='<h3>🎥 Rekam Video Penjual</h3><p>Penjual sebut: <b>nama barang, jumlah, harga</b></p><video id="pkCam" autoplay muted playsinline style="width:100%;background:#000;border-radius:12px"></video><div id="pkHasilVideo" style="font-size:18px;margin:12px 0"></div><input id="pkManual" placeholder="Ketik manual: ayam 40000" style="width:100%;padding:14px;font-size:18px;box-sizing:border-box;border:2px solid #ccc;border-radius:10px"><button id="pkTambah" style="width:100%;padding:14px;margin-top:8px;background:#FF9800;color:#fff;border:0;border-radius:10px;font-size:18px">➕ TAMBAH BARANG</button><button id="pkR" style="width:100%;padding:18px;margin-top:10px;background:red;color:#fff;border:0;border-radius:10px;font-size:18px">🔴 MULAI REKAM VIDEO</button><button id="pkS" style="width:100%;padding:18px;margin-top:10px;background:#25D366;color:#fff;border:0;border-radius:10px;font-size:18px;display:none">KIRIM NOTA + VIDEO KE WHATSAPP</button><button id="pkX" style="width:100%;padding:12px;margin-top:10px">Tutup</button>';
+d.innerHTML='<h3>🎥 Rekam Video Penjual</h3><p>1. Pencet rekam, penjual sebut barang + harga<br>2. Ketik nang ngisor, pencet ➕</p><video id="pkCam" autoplay muted playsinline style="width:100%;background:#000;border-radius:12px"></video><button id="pkR" style="width:100%;padding:18px;margin-top:10px;background:red;color:#fff;border:0;border-radius:10px;font-size:18px">🔴 1. MULAI REKAM VIDEO</button><div id="pkHasilVideo" style="font-size:18px;margin:12px 0"></div><input id="pkManual" placeholder="Ketik: ayam 40000" style="width:100%;padding:14px;font-size:18px;box-sizing:border-box;border:2px solid #ccc;border-radius:10px"><button id="pkTambah" style="width:100%;padding:14px;margin-top:8px;background:#FF9800;color:#fff;border:0;border-radius:10px;font-size:18px">➕ 2. TAMBAH BARANG</button><button id="pkS" style="width:100%;padding:18px;margin-top:10px;background:#25D366;color:#fff;border:0;border-radius:10px;font-size:18px;display:none">3. KIRIM NOTA + VIDEO KE WHATSAPP</button><button id="pkX" style="width:100%;padding:12px;margin-top:10px">Tutup</button>';
 document.body.appendChild(d);
 let btnR=d.querySelector('#pkR'),btnS=d.querySelector('#pkS'),vid=d.querySelector('#pkCam'),hasil=d.querySelector('#pkHasilVideo'),inp=d.querySelector('#pkManual');
-let rec=null,chunks=[],blob=null,stream=null,sr=null,txt='',manual=[];
+let rec=null,chunks=[],blob=null,stream=null,sr=null,txt='',manual=[],notaText='';
 function tampil(){
 let items=window.pkParseNota(txt).concat(manual);
 let tot=ongkir+items.reduce((s,x)=>s+x.harga,0);
-hasil.innerHTML=(txt?'<p style="color:#666">Kebaca: '+txt+'</p>':'')+items.map(i=>'<p>'+i.nama+' : Rp'+i.harga.toLocaleString('id-ID')+'</p>').join('')+'<p>Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'</p><b>TOTAL Rp'+tot.toLocaleString('id-ID')+'</b>';
+notaText=items.map(i=>i.nama+' : Rp'+i.harga.toLocaleString('id-ID')).join('\n')+(items.length?'\n':'')+'Ongkir : Rp'+ongkir.toLocaleString('id-ID')+'\nTOTAL Rp'+tot.toLocaleString('id-ID');
+hasil.innerHTML=(txt?'<p style="color:#666">Kebaca: '+txt+'</p>':'')+notaText.replace(/\n/g,'<br>');
 }
 tampil();
 d.querySelector('#pkTambah').onclick=()=>{
@@ -57,6 +58,8 @@ rec.start();btnR.textContent='⏹ STOP REKAM';
 }else if(rec.state=='recording'){rec.stop()}
 };
 btnS.onclick=async()=>{
+tampil();
+if(!manual.length&&!window.pkParseNota(txt).length){alert('Barang durung ono, ketik disik terus pencet ➕ TAMBAH');return}
 if(!hp){alert('Nomor customer ora ketemu');return}
 btnS.disabled=true;btnS.textContent='⏳ UPLOAD VIDEO...';
 try{
@@ -65,10 +68,10 @@ fd.append('file',new File([blob],'nota.webm',{type:blob.type||'video/webm'}));
 let r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:fd});
 let j=await r.json();let link=j.data.url.replace('tmpfiles.org/','tmpfiles.org/dl/');
 if(!link.startsWith('http'))throw new Error(link||'upload gagal');
-let pesen='🧾 *NOTA PASARKILAT*\n'+hasil.innerText+'\n\n🎥 Video penjual:\n'+link;
+let pesen='🧾 *NOTA PASARIN*\n'+notaText+'\n\n🎥 Video penjual:\n'+link;
 location.href='https://wa.me/'+hp+'?text='+encodeURIComponent(pesen);
 }catch(e){
-btnS.disabled=false;btnS.textContent='KIRIM NOTA + VIDEO KE WHATSAPP';
+btnS.disabled=false;btnS.textContent='3. KIRIM NOTA + VIDEO KE WHATSAPP';
 alert('Upload gagal: '+e.message);
 }
 };
