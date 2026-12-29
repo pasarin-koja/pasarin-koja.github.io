@@ -28,9 +28,11 @@ hasil.innerHTML=(txt?'<p style="color:#666">Terbaca: '+txt+'</p>':'')+notaText.r
 }
 function tambahManual(){
 let s=inp.value.trim();if(!s)return true;
-let m=s.match(/^(.+?)\\s+(\\d[\\d.]*)$/);
-if(!m){alert('Tulis seperti ini: ayam 40000');return false}
-manual.push({nama:m[1].toLowerCase(),harga:parseInt(m[2].replace(/\\D/g,''))});
+let kata=s.split(' ').filter(x=>x);
+let harga=parseInt((kata[kata.length-1]||'').replace(/[^0-9]/g,''));
+let nama=kata.slice(0,-1).join(' ').toLowerCase();
+if(!nama||!harga){alert('Tulis seperti ini: ayam 40000');return false}
+manual.push({nama:nama,harga:harga});
 inp.value='';tampil();return true;
 }
 tampil();
