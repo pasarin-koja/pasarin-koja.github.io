@@ -1,200 +1,99 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
+<html lang="id"><head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pasarin Makanan</title>
+<title>Makanan - Pasarin Koja</title>
+<meta name="theme-color" content="#f97316">
 <style>
-body{font-family:sans-serif;background:#f6f6f6;margin:0;padding:16px}
-a{color:#0a7d2c;text-decoration:none;font-weight:bold}
-h1{margin:10px 0}
-.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
-.menu{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #eee}
-button{background:#0a7d2c;color:#fff;border:0;border-radius:10px;padding:8px 14px}
+body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:16px}
+.c{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+h1{font-size:22px}
+button{padding:12px;border:0;border-radius:12px;background:#ffedd5;font-size:15px;margin:4px 2px}
+button.kirim{width:100%;padding:16px;background:#f97316;color:#fff;font-size:17px;font-weight:bold}
+button.lok{width:100%;padding:14px;background:#16a34a;color:#fff;font-weight:bold;font-size:16px}
+input,textarea,select{width:100%;box-sizing:border-box;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
+.kecil{color:#666;font-size:14px}
+#info{font-weight:bold;font-size:16px}
 </style></head><body>
-<a href="index.html">← Kembali</a>
-<h1>🍛 Pasarin Makanan</h1>
-<p>Pilih warungnya mang, terus pencet Pesan.</p>
-<div id="list"></div>
-<script>
-let w=[
-['Warteg Mamoka',[['Nasi Ayam Geprek',15000],['Nasi Telur Balado',12000],['Mie Goreng',13000]]],
-['Bakso Pak Kumis',[['Bakso Urat',18000],['Bakso Telur',17000],['Mie Ayam Bakso',20000]]],
-['Ayam Bakar Koja',[['Ayam Bakar + Nasi',22000],['Ayam Goreng + Nasi',20000],['Lele Goreng + Nasi',17000]]],
-['Soto Ayam Lamongan',[['Soto Ayam',16000],['Soto + Nasi',19000],['Sate Usus',3000]]],
-['Mie Gacoan Plumpang',[['Mie Gacoan',15000],['Mie Hompimpa',15000],['Mie Suit',15000],['Pangsit Goreng',15000],['Lumpia Udang',14000],['Udang Keju',14000],['Udang Rambutan',14000],['Siomay',14000],['Es Gobak Sodor',14000],['Thai Tea',12500],['Thai Green Tea',12500],['Lemon Tea',9500],['Orange',8000],['Tea',6500],['Air Mineral',6500]]],
-['Mixue Walang Baru',[['Chocolate Lucky Sundae',18000],['Strawberry Lucky Sundae',18000],['Blueberry Sundae',18000],['Mango Sundae',18000],['Chocolate Oreo Smoothies',18000],['Strawberry Mi-Shake',18000],['Strawberry Smoothies',18000],['Mango Smoothies',18000],['Creamy Mango Boba',21000],['Creamy Blueberry',18000],['Blueberry Jasmine Tea',17000],['Super Triple Milk Tea',24000],['Coconut Milk Tea Tall',21000],['Coconut Milk Tea Grande',24000],['Twin Toppings Milk Tea Tall',21000],['Twin Toppings Milk Tea Grande',24000],['Milky Fruity Kiwi',18000],['Milky Fruity Berry',18000],['Toffe Hazelnut Milk Tea',21000],['Fresh Squeezed Lemonade',12000],['Lemon Earl Grey Tea',14000],['Lemon Jasmine Tea',14000]]],
-['Geprekin Aja Walang Jaya',[['Nasi Ayam Geprek Jumbo',17900],['Nasi Ayam Geprek Jumbo Sambal Ijo',17900],['Nasi Ayam Gangnam Jumbo',20900],['Nasi Ayam Crispy Jumbo',16900],['Ayam Geprek Jumbo',15900],['Ayam Crispy Jumbo',14900]]],
-];
-let r=n=>'Rp'+n.toLocaleString('id-ID');
-document.getElementById('list').innerHTML=w.map(x=>
-`<div class="card"><h2>${x[0]}</h2>`+
-x[1].map(m=>`<div class="menu"><span>${m[0]}<br><b>${r(m[1])}</b></span><button onclick="alert('Pesan ${m[0]} dari ${x[0]}')">Pesan</button></div>`).join('')+
-`</div>`).join('');
-</script>
-</body></html>
-<div id="keranjang" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:14px;box-shadow:0 -3px 12px #0003;display:none">
-<b id="isi"></b><br>
-<button onclick="checkout()" style="background:#16a34a;color:#fff;border:0;padding:14px;border-radius:12px;width:100%;font-size:18px;font-weight:bold;margin-top:8px">Checkout via WhatsApp</button>
+<h1>🍛 Makanan</h1>
+<div class="c">
+<b>Pilih warungnya:</b>
+<select id="warung" onchange="tampilMenu()"></select>
+<a id="mapWarung" target="_blank" style="color:#d97706;font-weight:bold">🧭 Titik warung di Google Map</a>
+<br><br><b>Pencet yang mau dibeli:</b><br>
+<div id="menu"></div>
+<textarea id="list" rows="5" placeholder="Titipan makanan... contoh: nasi ayam geprek 2, nggak pedas"></textarea>
+<p class="kecil">Harga ikut harga warung, driver videoin penjualnya dan catat harganya, dikirim lewat WA sebelum dibayar.</p>
+</div>
+<div class="c">
+<input id="nama" placeholder="Nama">
+<input id="wa" placeholder="Nomor WA aktif" inputmode="tel">
+<textarea id="alamat" rows="3" placeholder="Alamat antar lengkap"></textarea>
+<p id="info">📍 Pencet titik lokasi kamu dulu ya, biar ongkirnya kehitung dari jarak</p>
+<button class="lok" type="button" onclick="lokasi()">📍 Pakai Lokasi Saya</button>
+<button class="kirim" id="btn" onclick="kirim()">Pesan Sekarang</button>
 </div>
 <script>
-let cart={};
-document.querySelectorAll('button').forEach(b=>{
-if(b.innerText.trim()=='Pesan'){
-  b.onclick=()=>{
-   let menu=b.parentElement.innerText.split('\n')[0];
-   let harga=parseInt(b.parentElement.innerText.replace(/[^0-9]/g,'').slice(-6))||0;
-   let warung=b.closest('.card').querySelector('h2').innerText;
-   let k=warung+' - '+menu;
-  if(menu=='Mie Gacoan'||menu=='Mie Hompimpa'){let lv=prompt('Level pedas berapa? 0-8','1');if(lv===null)return;k+=' Lv'+lv;}
-   cart[k]=cart[k]||{harga:harga,jumlah:0};
-   cart[k].jumlah++;
-   tampil();
-  }
- }
-});
-function tampil(){
- let total=0,teks='';
- for(let k in cart){total+=cart[k].harga*cart[k].jumlah;teks+=k+' x'+cart[k].jumlah+'\n'}
- document.getElementById('keranjang').style.display='block';
- document.getElementById('isi').innerText=teks+'Total: Rp'+total.toLocaleString('id-ID')+'\nOngkir: Rp10.000\nTotal Bayar: Rp'+(total+10000).toLocaleString('id-ID');
-}
-
-function checkout(){
-let pesan='Halo PASARIN, saya mau pesan:\n'+document.getElementById('isi').innerText+'\nNama:\nAlamat:';pesan=pesan.replace('Nama:','Nama: '+(localStorage.nama||(localStorage.nama=prompt('Nama kamu?')||''))).replace('Alamat:','Alamat: '+(localStorage.alamat||(localStorage.alamat=prompt('Alamat lengkap?')||'')));
-  pesan += "\nJemput di Toko: https://maps.google.com/?q=-6.130824,106.912193";
-let kirim=function(){location.href='https://wa.me/6282321238801?text='+encodeURIComponent(pesan);};
-if(navigator.geolocation){navigator.geolocation.getCurrentPosition(function(p){pesan+='\nLokasi: https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;kirim();},kirim);}else{kirim();}
-     }
-   </script><script>
-let suaraNyala = true;
-function bunyi(teks){
-  if(!suaraNyala) return;
-  speechSynthesis.cancel();
-  const s = new SpeechSynthesisUtterance(teks);
-  s.lang = 'id-ID'; s.rate = 0.9;
-  speechSynthesis.speak(s);
-}
-// tombol suara nyala/mati
-const btnSuara = document.createElement('button');
-btnSuara.textContent = '🔊 Suara: Nyala';
-btnSuara.style.cssText = 'position:fixed;top:10px;right:10px;z-index:9999;background:#ff9800;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-size:16px';
-btnSuara.onclick = () => {
-  suaraNyala = !suaraNyala;
-  btnSuara.textContent = suaraNyala ? '🔊 Suara: Nyala' : '🔇 Suara: Mati';
-  if(suaraNyala) bunyi('Suara nyala');
+const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
+let W={
+'Warteg Mamoka':['Nasi Ayam Geprek','Nasi Telur Balado','Mie Goreng'],
+'Bakso Pak Kumis':['Bakso Urat','Bakso Telur','Mie Ayam Bakso'],
+'Ayam Bakar Koja':['Ayam Bakar + Nasi','Ayam Goreng + Nasi','Lele Goreng + Nasi'],
+'Soto Ayam Lamongan':['Soto Ayam','Soto + Nasi','Sate Usus'],
+'Mie Gacoan Plumpang':['Mie Gacoan','Mie Hompimpa','Mie Suit','Pangsit Goreng','Lumpia Udang','Udang Keju','Udang Rambutan','Siomay','Es Gobak Sodor','Thai Tea','Thai Green Tea','Lemon Tea','Orange','Tea','Air Mineral'],
+'Mixue Walang Baru':['Chocolate Lucky Sundae','Strawberry Lucky Sundae','Blueberry Sundae','Mango Sundae','Chocolate Oreo Smoothies','Strawberry Mi-Shake','Strawberry Smoothies','Mango Smoothies','Creamy Mango Boba','Creamy Blueberry','Blueberry Jasmine Tea','Super Triple Milk Tea','Coconut Milk Tea Tall','Coconut Milk Tea Grande','Twin Toppings Milk Tea Tall','Twin Toppings Milk Tea Grande','Milky Fruity Kiwi','Milky Fruity Berry','Toffe Hazelnut Milk Tea','Fresh Squeezed Lemonade','Lemon Earl Grey Tea','Lemon Jasmine Tea'],
+'Geprekin Aja Walang Jaya':['Nasi Ayam Geprek Jumbo','Nasi Ayam Geprek Jumbo Sambal Ijo','Nasi Ayam Gangnam Jumbo','Nasi Ayam Crispy Jumbo','Ayam Geprek Jumbo','Ayam Crispy Jumbo']
 };
-document.body.appendChild(btnSuara);
-
-// kasih speaker ke tiap item yang ada tombol Pesan
-document.querySelectorAll('button').forEach(btn => {
-  if(btn.textContent.trim() !== 'Pesan') return;
-  const baris = btn.parentElement;
-  const teks = baris.innerText.replace('Pesan','').trim()
-    .replace(/Rp([\d.]+)/, (m,n)=> n.replace(/\./g,'') + ' rupiah');
-  const spk = document.createElement('button');
-  spk.textContent = '🔊';
-  spk.style.cssText = 'background:#fff3e0;border:0;border-radius:10px;padding:8px 10px;font-size:18px;margin-right:6px';
-  spk.onclick = () => bunyi(teks);
-  btn.before(spk);
-  btn.addEventListener('click', () => bunyi(teks + ', ditambah ke keranjang'));
-});
-   </script><input placeholder="Nomor WA kamu, contoh 081234567890" style="width:92%;padding:12px;margin:10px;font-size:16px ;position:fixed;top:50px;left:0;z-index:9999;background:white" id="waCust" oninput="localStorage.wa=this.value"><button id="btnLokasi" onclick="ambilLokasi()" style="width:100%;padding:14px;margin:10px 0;background:#fff;color:#16a34a;border:2px solid #16a34a;border-radius:12px;font-weight:bold;font-size:16px">📍 Pakai Lokasi Saya</button>
-<script>
-function ambilLokasi(){let b=document.getElementById('btnLokasi');b.textContent='⏳ Mencari lokasi...';navigator.geolocation.getCurrentPosition(p=>{localStorage.setItem('latCustomer',p.coords.latitude);localStorage.setItem('lngCustomer',p.coords.longitude);b.textContent='✅ Lokasi Terkunci';b.style.background='#f0fdf4'},e=>{b.textContent='❌ Lokasi Gagal, Coba Lagi';alert('Izinkan lokasi dulu ya')},{enableHighAccuracy:true})}
-</script><script>
-localStorage.removeItem('latCustomer');localStorage.removeItem('lngCustomer');document.querySelectorAll('button').forEach(b=>{
-if(b.textContent.includes('Checkout')){
-b.textContent='🛵 Checkout ke Driver';
-b.addEventListener('click',e=>{
-e.preventDefault();e.stopImmediatePropagation();
-let t=b.parentElement.innerText.replace('🛵 Checkout ke Driver','').trim();
-let lat=localStorage.getItem('latCustomer'),lng=localStorage.getItem('lngCustomer');
-  if(!lat||!lng){alert('Pencet Pakai Lokasi Saya dulu ya');return}
-let maps=lat?`https://maps.google.com/?q=${lat},${lng}`:'';
-let tot=t.match(/Total Bayar[^0-9]*([\d.]+)/);
-fetch("https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app/orders.json",{method:"POST",body:JSON.stringify({nama:"Customer Makanan",wa:(localStorage.wa&&localStorage.wa.length>5?localStorage.wa:(localStorage.wa=prompt('Nomor WA kamu? contoh 081234567890')||'-')),alamat:maps||"Lihat catatan order",belanja:t+(maps?"\nLokasi: "+maps:""),pasar:"Makanan",status:"baru",total:tot?+tot[1].replace(/\./g,''):0,waktu:Date.now()})})
-.then(()=>alert("✅ Order terkirim ke driver, ditunggu ya"))
-.catch(()=>alert("Gagal kirim, coba lagi ya"));
-},true);
-}});
-</script><script>
-const WARUNG_TAU=['Mie Gacoan Plumpang','Mixue Walang Baru','Geprekin Aja Walang Jaya'];
-document.addEventListener('click',e=>{
-let el=e.target;
-for(let i=0;i<6&&el;i++){let t=el.innerText||'';let w=WARUNG_TAU.find(x=>t.includes(x));if(w){localStorage.setItem('warungPilih',w);break;}el=el.parentElement;}
-});
-const fetchAsli=window.fetch;
-window.fetch=function(u,o){
-if(o&&o.body&&String(u).includes('orders.json')){
-try{let d=JSON.parse(o.body);let m=(d.alamat||'').match(/q=([-\d.]+,[-\d.]+)/);if(m)d.alamat=m[1];let w=localStorage.getItem('warungPilih');if(w)d.belanja='Warung: '+w; o.body=JSON.stringify(d);}catch(e){}
+warung.innerHTML=Object.keys(W).map(x=>`<option>${x}</option>`).join('');
+nama.value=localStorage.nama||"";alamat.value=localStorage.alamat||"";wa.value=localStorage.wa||"";
+let latKu,lngKu,ongkir=10000,jarak=null;
+function tampilMenu(){
+  mapWarung.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(warung.value+', Koja, Jakarta Utara');
+  menu.innerHTML=W[warung.value].map(m=>`<button onclick="t('${m}')">${m}</button>`).join('');
+  hitung();
 }
-return fetchAsli(u,o);
-};
-</script><script>
-setInterval(()=>{
-let jalan=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-let n;
-while(n=jalan.nextNode()){
-let m=n.nodeValue.match(/Warung:\s*(.+)/);
-if(m&&n.parentElement&&!n.parentElement.dataset.warung){
-n.parentElement.dataset.warung='1';
-let a=document.createElement('a');
-a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(m[1].trim()+', Koja, Jakarta Utara');
-a.target='_blank';
-a.textContent='🧭 Ke Warung';
-a.style.cssText='display:block;background:#f59e0b;color:#fff;text-align:center;padding:10px;border-radius:8px;margin:8px 0;font-weight:bold;text-decoration:none';
-n.parentElement.after(a);
+function t(x){
+  if(x=='Mie Gacoan'||x=='Mie Hompimpa'){let lv=prompt('Level pedas berapa? 0-8','1');if(lv===null)return;x+=' Lv'+lv;}
+  list.value+=(list.value?"\n":"")+x;
 }
+async function hitung(){
+  if(latKu==null)return;
+  try{
+    let q=encodeURIComponent(warung.value+' Koja Jakarta');
+    let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+q);
+    let d=await r.json();if(!d[0])throw 0;
+    let R=6371,x=(d[0].lat-latKu)*Math.PI/180,y=(d[0].lon-lngKu)*Math.PI/180;
+    let h=Math.sin(x/2)**2+Math.cos(latKu*Math.PI/180)*Math.cos(d[0].lat*Math.PI/180)*Math.sin(y/2)**2;
+    jarak=Math.round(2*R*Math.asin(Math.sqrt(h))*10)/10;
+    ongkir=10000+Math.max(0,Math.ceil(jarak-3))*2500;
+    info.innerText='📍 Jarak '+String(jarak).replace('.',',')+' km, Ongkir Rp'+ongkir.toLocaleString('id-ID');
+  }catch(e){info.innerText='📍 Ongkir Rp10.000 / 3 km';}
 }
-},1000);
-</script><script>
-document.addEventListener('click',e=>{
-let t=e.target.closest('button,a,div');
-if(!t||!/pakai lokasi saya/i.test(t.innerText||''))return;
-e.preventDefault();e.stopPropagation();
-t.innerText='📍 Nyari GPS akurat...';
-let terbaik=null;
-let pantau=navigator.geolocation.watchPosition(p=>{
-if(!terbaik||p.coords.accuracy<terbaik.coords.accuracy)terbaik=p;
-t.innerText='📍 Akurasi '+Math.round(p.coords.accuracy)+' meter...';
-if(p.coords.accuracy<=50){
-navigator.geolocation.clearWatch(pantau);
-let titik=p.coords.latitude+','+p.coords.longitude;localStorage.setItem('latCustomer',p.coords.latitude);localStorage.setItem('lngCustomer',p.coords.longitude);
-document.querySelectorAll('textarea,input').forEach(f=>{
-if(/alamat/i.test(f.placeholder||'')||/-?\d+\.\d+\s*,\s*-?\d+\.\d+/.test(f.value)){
-f.value=f.value.replace(/-?\d+\.\d+\s*,\s*-?\d+\.\d+/g,'').trim();
-f.value=(f.value+'\nKoordinat: '+titik).trim();
+function lokasi(){
+  navigator.geolocation.getCurrentPosition(async p=>{
+    latKu=p.coords.latitude;lngKu=p.coords.longitude;
+    let al='https://maps.google.com/?q='+latKu+','+lngKu;
+    try{let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+latKu+'&lon='+lngKu);let j=await r.json();if(j.display_name)al=j.display_name+'\n'+al;}catch(e){}
+    alamat.value=al;hitung();
+  },()=>alert('Lokasi gak kebaca, izinkan lokasi di Chrome ya'),{enableHighAccuracy:true});
 }
-});
-t.innerText='✅ Lokasi Akurat '+Math.round(p.coords.accuracy)+' meter';
+async function kirim(){
+ if(!list.value)return alert("Isi dulu titipannya");
+ if(!nama.value||!alamat.value||!wa.value)return alert("Nama, WA, alamat isi dulu ya");
+ localStorage.nama=nama.value;localStorage.alamat=alamat.value;localStorage.wa=wa.value;
+ btn.disabled=true;btn.textContent="Mengirim...";
+ try{
+  let r=await fetch(DB+"/orders.json",{method:"POST",body:JSON.stringify({
+    nama:nama.value,wa:wa.value,alamat:alamat.value,
+    belanja:'Warung: '+warung.value+'\n'+list.value+'\n🧭 Ke Warung: '+mapWarung.href+(latKu?'\n🧭 Ke Customer: https://www.google.com/maps/dir/?api=1&destination='+latKu+','+lngKu:''),
+    pasar:'Makanan',status:"baru",total:ongkir,ongkir:ongkir,
+    lat:latKu||null,lng:lngKu||null,jarak:jarak,waktu:Date.now()})});
+  if(!r.ok)throw 0;
+  alert("Order masuk! Driver lagi dicariin, ditunggu ya 🙏");list.value="";
+ }catch(e){alert("Gagal kirim, cek internet terus coba lagi");}
+ btn.disabled=false;btn.textContent="Pesan Sekarang";
 }
-},()=>{navigator.geolocation.clearWatch(pantau);alert('GPS belum dapet, aktifin lokasi akurat ya');},
-{enableHighAccuracy:true,maximumAge:0,timeout:20000});
-setTimeout(()=>navigator.geolocation.clearWatch(pantau),20000);
-},true);
-</script><script>
-setInterval(()=>{
-let tombol=[...document.querySelectorAll('button,a,div')].find(t=>
-/pakai lokasi saya|nyari gps|lokasi akurat/i.test(t.innerText||'')&&
-t.innerText.trim().length<40);
-if(!tombol||tombol.dataset.nempel)return;
-tombol.dataset.nempel=1;
-tombol.style.cssText+=';position:fixed;top:0;left:0;right:0;z-index:9999;margin:0;border-radius:0;padding:14px;font-size:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-document.body.style.paddingTop='60px';
-},300);
-
-document.addEventListener('click',e=>{
-let t=e.target.closest('button,a,div');
-if(!t)return;
-let tulisan=(t.innerText||'').trim();
-if(/pakai lokasi saya|nyari gps|lokasi akurat/i.test(tulisan))return;
-if(/pesan|checkout|order sekarang|kirim pesanan/i.test(tulisan)&&tulisan.length<40){
-let lokasi=[...document.querySelectorAll('button,a,div')].some(x=>/lokasi (akurat|terkunci)/i.test(x.innerText||''));
-if(!lokasi){
-e.preventDefault();e.stopPropagation();
-window.scrollTo({top:0,behavior:'smooth'});
-alert('Pencet tombol Pakai Lokasi Saya di paling atas dulu ya, tunggu sampe Lokasi Akurat');
-}
-}
-},true);
+tampilMenu();
 </script>
 <script src="notif.js"></script>
+</body></html>
