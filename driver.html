@@ -593,3 +593,20 @@ else{lihat.add(kunci);k.style.display='';}
 });
 },500);
 </script>
+<script>
+function pkAntiDobel(){
+let lihat=new Set();
+document.querySelectorAll('div.c').forEach(k=>{
+if(k.querySelector('div.c'))return;
+let t=k.innerText||'';
+let hp=(t.match(/08\d{8,13}/)||[])[0];
+let belanja=(t.split('Belanja:')[1]||'').split('Status:')[0].trim();
+if(!hp||!belanja)return;
+let kunci=hp+'|'+belanja;
+k.style.display=lihat.has(kunci)?'none':'';
+lihat.add(kunci);
+});
+}
+new MutationObserver(pkAntiDobel).observe(document.body,{childList:true,subtree:true});
+setInterval(pkAntiDobel,100);
+</script>
