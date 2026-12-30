@@ -459,3 +459,34 @@ pkRekamLangsung(ongkir);
 }
 },300);
 </script>
+<script>
+setInterval(async()=>{
+let d=await(await fetch(DB+"/orders.json")).json()||{};
+let list=Object.values(d);
+document.querySelectorAll('div').forEach(k=>{
+let t=k.innerText||'';
+if(!t.includes('Alamat antar:')||!t.includes('Belanja:')||t.length>900)return;
+if(k.querySelector('.pkInfoOngkir'))return;
+let hp=(t.match(/08\d{8,13}/)||[])[0];
+let o=list.reverse().find(x=>(x.wa||x.hp)==hp&&x.status!='selesai');
+if(!o)return;
+let info=document.createElement('div');
+info.className='pkInfoOngkir';
+info.style.cssText='font-weight:bold;margin:8px 0';
+info.innerText=(o.jenis||'Belanja Pasar')+' | '+(o.jarak?o.jarak+' km | ':'')+'Ongkir Rp'+(o.ongkir||12000).toLocaleString('id-ID');
+k.dataset.pkOngkir=o.ongkir||12000;
+k.dataset.pkJarak=o.jarak||'';
+k.appendChild(info);
+});
+let p=document.getElementById('pkOngkir');
+if(p&&window.pkOngkirOrder){
+let txt=(window.pkJarakOrder?window.pkJarakOrder+' km | ':'')+'Ongkir Rp'+window.pkOngkirOrder.toLocaleString('id-ID');
+if(p.innerText!=txt)p.innerText=txt;
+}
+},1500);
+document.addEventListener('click',e=>{
+let k=e.target.closest('div');
+while(k&&!k.dataset.pkOngkir)k=k.parentElement;
+if(k){window.pkOngkirOrder=+k.dataset.pkOngkir;window.pkJarakOrder=k.dataset.pkJarak;}
+},true);
+</script>
