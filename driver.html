@@ -555,3 +555,26 @@ if(ungu&&selesai&&ungu.nextElementSibling!=selesai)k.insertBefore(ungu,selesai);
 });
 },500);
 </script>
+<script>
+let pkBolehSelesai=false;
+document.addEventListener('click',e=>{
+let b=e.target.closest('button');
+if(!b||!b.innerText.includes('SELESAI ANTAR'))return;
+if(pkBolehSelesai){pkBolehSelesai=false;return;}
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+let k=b.closest('div.c');
+let m=(k?k.innerText:'').match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+if(!m){alert('Titik customer tidak ketemu');return;}
+b.innerText='CEK LOKASI...';
+navigator.geolocation.getCurrentPosition(p=>{
+b.innerText='✅ SELESAI ANTAR';
+let R=6371000,dLat=(p.coords.latitude-m[1])*Math.PI/180,dLng=(p.coords.longitude-m[2])*Math.PI/180;
+let a=Math.sin(dLat/2)**2+Math.cos(m[1]*Math.PI/180)*Math.cos(p.coords.latitude*Math.PI/180)*Math.sin(dLng/2)**2;
+let jarak=Math.round(2*R*Math.asin(Math.sqrt(a)));
+if(jarak>200){alert('Belum sampai titik customer. Sisa jarak '+jarak+' meter lagi.');return;}
+if(confirm('Sudah sampai ('+jarak+' meter dari titik). Uang sudah diterima? Selesaikan antar?')){
+pkBolehSelesai=true;b.click();
+}
+},()=>{b.innerText='✅ SELESAI ANTAR';alert('GPS tidak aktif, nyalakan lokasi dulu');},{enableHighAccuracy:true,timeout:10000});
+},true);
+</script>
