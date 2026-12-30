@@ -545,3 +545,13 @@ if(x.parentElement.querySelector('div.c'))x.style.display='none';
 });
 },200);
 </script>
+<script>
+setInterval(()=>{
+document.querySelectorAll('div.c').forEach(k=>{
+if(k.querySelector('div.c'))return;
+let ungu=k.querySelector('.pkMapCustomer2');
+let selesai=[...k.querySelectorAll('button')].find(b=>b.innerText.includes('SELESAI ANTAR'));
+if(ungu&&selesai&&ungu.nextElementSibling!=selesai)k.insertBefore(ungu,selesai);
+});
+},500);
+</script>
