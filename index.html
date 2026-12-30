@@ -18,12 +18,15 @@ p{color:#555}
 
 <a class="tombol" href="belanja.html">🛒 Belanja Pasar</a>
 <a class="tombol" href="makanan.html">🍛 Makanan</a>
+<a class="tombol" href="belanja.html">🛒 Belanja Pasar</a>
+<a class="tombol" href="makanan.html">🍛 Makanan</a>
 <a class="tombol" href="obat.html">💊 Obat</a>
-<a class="tombol" href="sekolah.html">🎒 Anterin Anak Sekolah</a>
+<a class="tombol" href="sekolah.html?jenis=antar">🎒 Antar Anak Sekolah</a>
+<a class="tombol" href="sekolah.html?jenis=jemput">🎒 Jemput Anak Sekolah</a>
 
-<p>Ongkir paling murah Rp8.000<br>Naik Rp3.000 tiap tambah 1 km</p>
-
-<script>
+<p>Belanja Pasar &amp; Sekolah Rp12.000 / 3 km<br>
+Makanan &amp; Obat Rp10.000 / 3 km<br>
+Lewat 3 km naik Rp2.500 tiap 1 km</p>
 navigator.geolocation.getCurrentPosition(function(pos){
   localStorage.setItem('lat',pos.coords.latitude);
   localStorage.setItem('lng',pos.coords.longitude);
