@@ -509,3 +509,25 @@ k.appendChild(a);
 });
 },1500);
 </script>
+<script>
+setInterval(()=>{
+document.querySelectorAll('div.c').forEach(k=>{
+if(k.querySelector('div.c'))return;
+let t=k.innerText||'';
+if(!t.includes('Alamat antar:'))return;
+if(k.querySelector('.pkMapCustomer2'))return;
+let m=t.match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+if(!m)return;
+let a=document.createElement('a');
+a.className='pkMapCustomer2';
+a.target='_blank';
+a.href='https://www.google.com/maps/dir/?api=1&destination='+m[1]+','+m[2]+'&travelmode=driving';
+a.innerText='🧭 PETUNJUK JALAN KE CUSTOMER';
+a.style.cssText='display:block;background:#6a1b9a;color:#fff;text-align:center;padding:16px;border-radius:14px;margin:8px 0;font-weight:bold;text-decoration:none';
+k.appendChild(a);
+});
+document.querySelectorAll('.pkInfoOngkir').forEach(x=>{
+if(x.parentElement.querySelector('div.c'))x.remove();
+});
+},1000);
+</script>
