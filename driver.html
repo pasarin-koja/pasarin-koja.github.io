@@ -579,34 +579,17 @@ pkBolehSelesai=true;b.click();
 },true);
 </script>
 <script>
-setInterval(()=>{
-let lihat=new Set();
-document.querySelectorAll('div.c').forEach(k=>{
-if(k.querySelector('div.c'))return;
-let t=k.innerText||'';
-let hp=(t.match(/08\d{8,13}/)||[])[0];
-let belanja=(t.split('Belanja:')[1]||'').split('Status:')[0].trim();
-if(!hp||!belanja)return;
-let kunci=hp+'|'+belanja;
-if(lihat.has(kunci)){k.style.display='none';}
-else{lihat.add(kunci);k.style.display='';}
-});
-},500);
-</script>
-<script>
-function pkAntiDobel(){
-let lihat=new Set();
-document.querySelectorAll('div.c').forEach(k=>{
-if(k.querySelector('div.c'))return;
-let t=k.innerText||'';
-let hp=(t.match(/08\d{8,13}/)||[])[0];
-let belanja=(t.split('Belanja:')[1]||'').split('Status:')[0].trim();
-if(!hp||!belanja)return;
-let kunci=hp+'|'+belanja;
-k.style.display=lihat.has(kunci)?'none':'';
-lihat.add(kunci);
-});
+setInterval(async()=>{
+let d=await(await fetch(DB+"/orders.json")).json()||{};
+let lihat={};
+for(let [id,o] of Object.entries(d)){
+if(o.status=='selesai')continue;
+let kunci=(o.wa||o.hp)+'|'+(o.belanja||o.pesanan||o.item||'');
+if(lihat[kunci]){
+await fetch(DB+"/orders/"+id+".json",{method:"DELETE"});
+}else{
+lihat[kunci]=id;
 }
-new MutationObserver(pkAntiDobel).observe(document.body,{childList:true,subtree:true});
-setInterval(pkAntiDobel,100);
+}
+},3000);
 </script>
