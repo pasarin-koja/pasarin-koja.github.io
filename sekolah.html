@@ -2,7 +2,7 @@
 <html lang="id"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Antar Sekolah - Pasarin Koja</title>
+<title>Sekolah - Pasarin Koja</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -16,39 +16,60 @@ button{width:100%;padding:15px;border:0;border-radius:12px;background:#f97316;co
 button.lok{background:#2563eb}
 #map{height:280px;border-radius:12px;margin-top:8px;z-index:0}
 #titik{color:#16a34a;font-weight:bold;font-size:14px;margin-top:6px}
+#ongkir{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;margin-top:16px;font-weight:bold}
 </style></head><body>
 <div class="card">
-<h1>🎒 Antar Sekolah</h1>
-<p>Driver jemput dan antar anak ke sekolah</p>
+<h1 id="judul">🎒 Antar Sekolah</h1>
+<p id="sub">Driver jemput anak di rumah, antar ke sekolah</p>
 <label>Nama anak</label>
 <input id="anak" placeholder="Nama anak">
-<label>Sekolah tujuan</label>
+<label id="lblSekolah">Sekolah tujuan</label>
 <input id="sekolah" placeholder="Ketik nama sekolahnya" oninput="cariSekolah()">
 <label>🗺️ Titik sekolahnya</label>
 <div id="map"></div>
 <div id="titik">Ketik nama sekolah, petanya muncul sendiri</div>
-<label>Dijemput dari</label>
+<label id="lblAlamat">Dijemput dari rumah</label>
 <input id="alamat" placeholder="Alamat rumah">
 <button type="button" class="lok" onclick="lokasi()">📍 Pakai lokasi saya</button>
-<label>Jam jemput</label>
+<label id="lblJam">Jam jemput di rumah</label>
 <input id="jam" type="time">
 <label>Nomor WA orang tua</label>
 <input id="wa" inputmode="tel" placeholder="08xxxxxxxxxx">
 <label>Catatan</label>
 <textarea id="catatan" placeholder="Kelas berapa, dll (boleh kosong)"></textarea>
+<div id="ongkir">Ongkir Rp12.000 / 3 km</div>
 <button onclick="kirim()">Pesan Sekarang</button>
 </div>
 <script>
 const DB="https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app";
-let tujuan="",marker,timer;
+const jemput=new URLSearchParams(location.search).get('jenis')==='jemput';
+const namaLayanan=jemput?'Jemput Sekolah':'Antar Sekolah';
+if(jemput){
+  judul.textContent='🎒 Jemput Sekolah';
+  sub.textContent='Driver jemput anak di sekolah, antar pulang ke rumah';
+  lblSekolah.textContent='Sekolah asal (dijemput dari sini)';
+  lblAlamat.textContent='Diantar pulang ke rumah';
+  lblJam.textContent='Jam jemput di sekolah';
+}
+let tujuan="",marker,timer,latSekolah,lngSekolah,latRumah,lngRumah,ongkir=12000;
 let map=L.map("map").setView([-6.12,106.90],14);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+function hitung(){
+  if(latSekolah==null||latRumah==null)return;
+  let R=6371,dLat=(latSekolah-latRumah)*Math.PI/180,dLng=(lngSekolah-lngRumah)*Math.PI/180;
+  let a=Math.sin(dLat/2)**2+Math.cos(latRumah*Math.PI/180)*Math.cos(latSekolah*Math.PI/180)*Math.sin(dLng/2)**2;
+  let jarak=2*R*Math.asin(Math.sqrt(a));
+  ongkir=12000+Math.max(0,Math.ceil(jarak-3))*2500;
+  document.getElementById('ongkir').textContent='Jarak '+jarak.toFixed(1).replace('.',',')+' km, ongkir Rp'+ongkir.toLocaleString('id-ID');
+}
 function tandai(lat,lng){
+  latSekolah=+lat;lngSekolah=+lng;
   tujuan="https://maps.google.com/?q="+lat+","+lng;
   if(marker)marker.setLatLng([lat,lng]);
   else marker=L.marker([lat,lng]).addTo(map);
   map.setView([lat,lng],16);
   titik.textContent="✅ Titik sekolah ketemu, driver tinggal ikutin map";
+  hitung();
 }
 map.on("click",e=>tandai(e.latlng.lat,e.latlng.lng));
 function cariSekolah(){
@@ -68,31 +89,34 @@ function cariSekolah(){
 function lokasi(){
   alamat.value='Mencari lokasi...';
   navigator.geolocation.getCurrentPosition(async p=>{
-    let lat=p.coords.latitude,lng=p.coords.longitude;
-    let link='https://maps.google.com/?q='+lat+','+lng;
+    latRumah=p.coords.latitude;lngRumah=p.coords.longitude;
+    let link='https://maps.google.com/?q='+latRumah+','+lngRumah;
     try{
-      let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng);
+      let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+latRumah+'&lon='+lngRumah);
       let d=await r.json();
       alamat.value=d.display_name+' '+link;
     }catch(e){alamat.value=link;}
+    hitung();
   },()=>{alamat.value='';alert('Izinkan akses lokasi dulu ya');});
 }
 async function kirim(){
-  if(!anak.value||!sekolah.value||!alamat.value||!wa.value){alert('Isi nama anak, sekolah, alamat jemput, sama WA dulu ya');return;}
+  if(!anak.value||!sekolah.value||!alamat.value||!wa.value){alert('Isi nama anak, sekolah, alamat rumah, sama WA dulu ya');return;}
   if(!tujuan){alert('Tunggu titik sekolahnya ketemu, atau tap petanya ya');return;}
+  let arah=jemput?(' dari '+sekolah.value+' pulang ke rumah'):(' ke '+sekolah.value);
   let order={
     nama:anak.value,
     alamat:alamat.value,
     tujuan:tujuan,
     wa:wa.value,
-    belanja:'🎒 Antar Sekolah: '+anak.value+' ke '+sekolah.value+' '+tujuan+(jam.value?' jam '+jam.value:'')+(catatan.value?' ('+catatan.value+')':''),
-    pasar:'Antar Sekolah',
-    total:0,
+    belanja:'🎒 '+namaLayanan+': '+anak.value+arah+' '+tujuan+(jam.value?' jam '+jam.value:'')+(catatan.value?' ('+catatan.value+')':''),
+    pasar:namaLayanan,
+    total:ongkir,
     status:'baru',
     waktu:Date.now()
   };
   await fetch(DB+'/orders.json',{method:'POST',body:JSON.stringify(order)});
   document.body.innerHTML='<div class="card" style="text-align:center;margin-top:40px"><h1>✅ Pesanan Terkirim</h1><p>Driver akan segera menghubungi lewat WA ya</p></div>';
 }
-</script></body></html>
+</script>
 <script src="notif.js"></script>
+</body></html>
