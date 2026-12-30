@@ -79,5 +79,18 @@ async function kirim(){
 </script>
 <script src="notif.js"></script>
 <script>
-(function(){let b=[...document.querySelectorAll('button')].find(x=>x.innerText.includes('Pesan Sekarang'));if(!b)return;let l=document.createElement('button');l.type='button';l.innerText='📍 Pakai Lokasi Saya';l.style.cssText='width:100%;padding:14px;margin:10px 0;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:bold;font-size:16px';b.parentNode.insertBefore(l,b);l.onclick=function(){l.innerText='Mencari lokasi...';navigator.geolocation.getCurrentPosition(async function(p){let la=p.coords.latitude,lo=p.coords.longitude;let alamat='https://maps.google.com/?q='+la+','+lo;try{let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+la+'&lon='+lo);let j=await r.json();if(j.display_name)alamat=j.display_name+'\n'+alamat;}catch(e){}let t=document.querySelectorAll('textarea');let a=t[t.length-1];a.value=alamat;a.dispatchEvent(new Event('input',{bubbles:true}));l.innerText='📍 Lokasi Ketemu';},function(){l.innerText='📍 Pakai Lokasi Saya';alert('Lokasi gak kebaca, izinkan lokasi di Chrome ya');},{enableHighAccuracy:true});};})();
+(function(){
+let PASAR={'Pasar Koja Baru':[-6.121562,106.915606],'Pasar Rawa Badak':[-6.114655,106.895928],'Pasar Muncang':[-6.121562,106.915606],'Pasar Waru':[-6.111211,106.915008]};
+let b=document.getElementById('btn');if(!b)return;
+let info=document.createElement('p');info.style.cssText='font-weight:bold;font-size:16px;margin:10px 0';
+info.innerText='📍 Pencet titik lokasi kamu dulu ya, biar ongkirnya kehitung dari jarak';
+let l=document.createElement('button');l.type='button';l.innerText='📍 Pakai Lokasi Saya';
+l.style.cssText='width:100%;padding:14px;margin:10px 0;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:bold;font-size:16px';
+b.parentNode.insertBefore(info,b);b.parentNode.insertBefore(l,b);
+function jarakKm(a,b2,c,d){let R=6371,x=(c-a)*Math.PI/180,y=(d-b2)*Math.PI/180;let h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function hitung(){if(window.pkLat==null)return;let p=PASAR[document.getElementById('pasar').value]||PASAR['Pasar Koja Baru'];let j=jarakKm(p[0],p[1],window.pkLat,window.pkLng);window.pkJarak=Math.round(j*10)/10;window.pkOngkir=12000+Math.max(0,Math.ceil(j-3))*2000;info.innerText='📍 Jarak '+window.pkJarak+' km, Ongkir Rp'+window.pkOngkir.toLocaleString('id-ID');}
+document.getElementById('pasar').onchange=hitung;
+l.onclick=function(){l.innerText='Mencari lokasi...';navigator.geolocation.getCurrentPosition(async function(p){window.pkLat=p.coords.latitude;window.pkLng=p.coords.longitude;let al='https://maps.google.com/?q='+window.pkLat+','+window.pkLng;try{let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+window.pkLat+'&lon='+window.pkLng);let j=await r.json();if(j.display_name)al=j.display_name+'\n'+al;}catch(e){}document.getElementById('alamat').value=al;l.innerText='📍 Lokasi Ketemu';hitung();},function(){l.innerText='📍 Pakai Lokasi Saya';alert('Lokasi gak kebaca, izinkan lokasi di Chrome ya');},{enableHighAccuracy:true});};
+let f=window.fetch.bind(window);window.fetch=function(u,o){if(String(u).includes('/orders.json')&&o&&o.body){try{let d=JSON.parse(o.body);d.lat=window.pkLat||null;d.lng=window.pkLng||null;d.jarak=window.pkJarak||null;d.ongkir=window.pkOngkir||12000;o.body=JSON.stringify(d);}catch(e){}}return f(u,o);};
+})();
 </script>
