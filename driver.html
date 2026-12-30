@@ -578,3 +578,18 @@ pkBolehSelesai=true;b.click();
 },()=>{b.innerText='✅ SELESAI ANTAR';alert('GPS tidak aktif, nyalakan lokasi dulu');},{enableHighAccuracy:true,timeout:10000});
 },true);
 </script>
+<script>
+setInterval(()=>{
+let lihat=new Set();
+document.querySelectorAll('div.c').forEach(k=>{
+if(k.querySelector('div.c'))return;
+let t=k.innerText||'';
+let hp=(t.match(/08\d{8,13}/)||[])[0];
+let belanja=(t.split('Belanja:')[1]||'').split('Status:')[0].trim();
+if(!hp||!belanja)return;
+let kunci=hp+'|'+belanja;
+if(lihat.has(kunci)){k.style.display='none';}
+else{lihat.add(kunci);k.style.display='';}
+});
+},500);
+</script>
