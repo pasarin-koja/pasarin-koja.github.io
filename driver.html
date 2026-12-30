@@ -531,3 +531,10 @@ if(x.parentElement.querySelector('div.c'))x.remove();
 });
 },1000);
 </script>
+<script>
+setInterval(()=>{
+document.querySelectorAll('button,a').forEach(b=>{
+if(b.innerText&&b.innerText.includes('PETUNJUK ARAH KE RUMAH'))b.style.display='none';
+});
+},500);
+</script>
