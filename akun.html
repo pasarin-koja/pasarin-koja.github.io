@@ -3,4 +3,29 @@
 <div class="kartu"><div class="foto">🛵</div><h2 style="margin:4px">Wahyu</h2><div style="color:#777">Driver Pasarin - Koja</div><p>⭐ 4.9 &nbsp;•&nbsp; 43 Trip Minggu Ini</p></div>
 <div class="nav"><a href="driver.html"><span>🏠</span>Beranda</a><a href="pendapatan.html"><span>💰</span>Pendapatan</a><a href="akun.html" class="aktif"><span>👤</span>Akun</a></div>
 <div class="menu"><div onclick="alert('Wahyu\nDriver Pasarin - Koja\nWA: 087886026120')">👤 Profil Saya ›</div><div onclick="alert('Motor: Honda Beat\nPlat: B 1234 KOJ')">🛵 Kendaraan ›</div><div onclick="alert('KTP: Sudah\nSIM: Sudah\nSTNK: Sudah')">📄 Dokumen ›</div><div onclick="alert('Pengaturan nanti ya')">⚙️ Pengaturan ›</div><div style="border:0;color:#dc2626" onclick="if(confirm('Keluar dari akun?'))location.href='driver.html'">🚪 Keluar</div></div>
-</body></html>
+</body></html><script>
+let akun=JSON.parse(localStorage.akunDriver||'{}');
+if(akun.nama)document.querySelector('h2').innerText=akun.nama;
+document.querySelectorAll('.menu div').forEach(d=>{
+let t=d.innerText;
+if(t.includes('Profil'))d.onclick=()=>{
+let n=prompt('Nama driver:',akun.nama||'Wahyu');if(n==null)return;
+let w=prompt('Nomor WA:',akun.wa||'');if(w==null)return;
+akun.nama=n;akun.wa=w;localStorage.akunDriver=JSON.stringify(akun);
+document.querySelector('h2').innerText=n;alert('Profil tersimpan');
+};
+if(t.includes('Kendaraan'))d.onclick=()=>{
+let m=prompt('Motornya apa:',akun.motor||'');if(m==null)return;
+let p=prompt('Plat nomor:',akun.plat||'');if(p==null)return;
+akun.motor=m;akun.plat=p;localStorage.akunDriver=JSON.stringify(akun);
+alert('Kendaraan tersimpan\n'+m+'\n'+p);
+};
+if(t.includes('Dokumen'))d.onclick=()=>{
+let k=prompt('KTP sudah/belum:',akun.ktp||'Sudah');if(k==null)return;
+let s=prompt('SIM sudah/belum:',akun.sim||'Sudah');if(s==null)return;
+let st=prompt('STNK sudah/belum:',akun.stnk||'Sudah');if(st==null)return;
+akun.ktp=k;akun.sim=s;akun.stnk=st;localStorage.akunDriver=JSON.stringify(akun);
+alert('Dokumen tersimpan');
+};
+});
+</script>
