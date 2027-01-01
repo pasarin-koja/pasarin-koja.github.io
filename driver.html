@@ -623,3 +623,15 @@ if(ungu)k.insertBefore(a,ungu);else k.appendChild(a);
 });
 },800);
 </script>
+<script>
+setInterval(()=>{
+document.querySelectorAll('.pkMapApotik').forEach(a=>{
+let k=a.closest('div.c');if(!k)return;
+let m=k.innerText.match(/Jl\.?\s[^\n|]+/i);
+if(!m)return;
+let tujuan=m[0].split('http')[0].split('Status')[0].trim()+', Koja, Jakarta Utara';
+a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(tujuan)+'&travelmode=driving';
+a.innerText='🧭 KE APOTIK: '+tujuan;
+});
+},800);
+</script>
