@@ -179,7 +179,7 @@ belanja:(area[0]?area[0].value:'')+(apotek?' | '+apotek.value:''),
 nama:isi[0]?isi[0].value:'',
 hp:isi[1]?isi[1].value:'',
 alamat:area[1]?area[1].value:'',
-total:0,ongkir:10000,status:'menunggu',waktu:Date.now()
+total:0,ongkir:hitungOngkir(),status:'menunggu',waktu:Date.now()
 };
 await fetch(db+'/orders.json',{method:'POST',body:JSON.stringify(order)});
 alert('Order obat masuk ke driver');
@@ -203,7 +203,7 @@ belanja:(area[0]?area[0].value:'')+(apotek?' | '+apotek.value:''),
 nama:isi[0]?isi[0].value:'',
 hp:isi[1]?isi[1].value:'',
 alamat:area[1]?area[1].value:'',
-total:0,ongkir:10000,status:'menunggu',waktu:Date.now()
+total:0,ongkir:hitungOngkir(),status:'menunggu',waktu:Date.now()
 };
 await fetch(db+'/orders.json',{method:'POST',body:JSON.stringify(order)});
 alertAsli('Order obat masuk ke driver');
@@ -224,7 +224,7 @@ await fetch(db+'/orders.json',{method:'POST',body:JSON.stringify({
 jenis:'Obat',
 belanja:area[0].value+(apotek?' | '+apotek.value:''),
 nama:isi[0].value,hp:isi[1].value,alamat:area[1].value,
-total:0,ongkir:10000,status:'menunggu',waktu:Date.now()
+total:0,ongkir:hitungOngkir(),status:'menunggu',waktu:Date.now()
 })});
 alertLama('Order obat masuk ke driver, ditunggu ya');
 },true);
