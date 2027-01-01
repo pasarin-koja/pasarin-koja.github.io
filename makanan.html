@@ -70,7 +70,7 @@ async function hitung(){
     let R=6371,x=(d[0].lat-latKu)*Math.PI/180,y=(d[0].lon-lngKu)*Math.PI/180;
     let h=Math.sin(x/2)**2+Math.cos(latKu*Math.PI/180)*Math.cos(d[0].lat*Math.PI/180)*Math.sin(y/2)**2;
     jarak=Math.round(2*R*Math.asin(Math.sqrt(h))*10)/10;
-    ongkir=10000+Math.max(0,Math.ceil(jarak-3))*2500;
+    ongkir=10000+Math.max(0,Math.ceil(jarak-3))*2000;
     info.innerText='📍 Jarak '+String(jarak).replace('.',',')+' km, Ongkir Rp'+ongkir.toLocaleString('id-ID');
   }catch(e){info.innerText='📍 Ongkir Rp10.000 / 3 km';}
 }
