@@ -248,3 +248,44 @@ area[1].parentElement.insertBefore(b,area[1]);
 },800);
 </script>
 <script src="notif.js"></script>
+<script>
+let KOOR={
+"Koja Jakarta Utara":[-6.121562,106.915606],
+"Pasar Koja Baru Jl Bhayangkara No 1 Tugu Selatan Koja Jakarta Utara":[-6.122045,106.916313],
+"Jl Semangka No 36 Koja Jakarta Utara":[-6.116054,106.912788],
+"Jl Melati No 40 Koja Jakarta Utara":[-6.121112,106.909746],
+"Jl Kramat Jaya Raya No 28A Koja Jakarta Utara":[-6.112242,106.917225],
+"Jl Kramat Jaya Raya Koja Jakarta Utara":[-6.122714,106.916756],
+"Jl Tipar Cakung No 2 Koja Jakarta Utara":[-6.129731,106.919096],
+"Jl Anggrek No 37 Rawabadak Utara Koja Jakarta Utara":[-6.115337,106.895483],
+"Jl Mawar Luar No 11 Koja Jakarta Utara":[-6.118958,106.903926],
+"Jl Bugis No 65 Koja Jakarta Utara":[-6.115864,106.889319],
+"Jl Alur Laut No 3 Rawabadak Selatan Koja Jakarta Utara":[-6.126023,106.899357],
+"Jl Sindang Koja Jakarta Utara":[-6.114091,106.896025],
+"Jl Dewi-Dewi No 256 Koja Jakarta Utara":[-6.12195,106.902597],
+"Jl Mengkudu Dalam Blok L No 1A Koja Jakarta Utara":[-6.115976,106.906175],
+"Jl Buritan No 47D Rawabadak Selatan Koja Jakarta Utara":[-6.121877,106.899472],
+"Jl Cibanteng No 40 Koja Jakarta Utara":[-6.114328,106.89728],
+"Jl Anggrek No 22 Rawabadak Utara Koja Jakarta Utara":[-6.115181,106.894967],
+"Jl Anggrek Rawabadak Utara Koja Jakarta Utara":[-6.11504,106.895616],
+"Jl Bendungan Melayu Selatan Koja Jakarta Utara":[-6.121562,106.915606],
+"Jl Kramat Jaya Raya No 20 Tugu Utara Koja Jakarta Utara":[-6.1125,106.917],
+"Jl Rawa Badak No 3 Koja Jakarta Utara":[-6.116,106.896],
+"Jl Kramat Jaya No 22F Tugu Utara Koja Jakarta Utara":[-6.112,106.917],
+"Jl Walang Baru Raya No 2 Tugu Utara Koja Jakarta Utara":[-6.108,106.918],
+"Jl Walang Baru V No 10D Tugu Utara Koja Jakarta Utara":[-6.108,106.918]
+};
+window.hitungOngkir=function(){
+let sel=document.querySelector('select');
+let a=KOOR[sel?sel.value:'']||[-6.121562,106.915606];
+let txt=(document.querySelectorAll('textarea')[1]||{}).value||'';
+let m=txt.match(/(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/);
+if(!m)return 10000;
+let lat=+m[1],lng=+m[2];
+let R=6371,dLat=(lat-a[0])*Math.PI/180,dLng=(lng-a[1])*Math.PI/180;
+let h=Math.sin(dLat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLng/2)**2;
+let km=2*R*Math.asin(Math.sqrt(h));
+if(km<=2)return 10000;
+return Math.ceil((10000+(km-2)*2000)/1000)*1000;
+};
+</script>
