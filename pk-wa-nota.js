@@ -12,7 +12,7 @@ if(nama&&harga>=100&&harga<1000000)items.push({nama:nama+(m[2]?' x'+val(m[2]):''
 return items;
 };
 window.pkRekamLangsung=function(ongkir){
-ongkir=ongkir||12000;
+ongkir=window.pkOngkirOrder||ongkir||12000;fetch('https://pasarin-koja-default-rtdb.asia-southeast1.firebasedatabase.app/orders.json').then(r=>r.json()).then(d=>{let hp2=((document.body.innerText.match(/08\d{8,13}/)||[])[0]||'');let o=Object.values(d||{}).reverse().find(x=>(x.wa||x.hp)==hp2&&x.status!='selesai'&&x.ongkir);if(o){ongkir=+o.ongkir;try{tampil()}catch(e){}}}).catch(()=>{});
 let hp=((document.body.innerText.match(/08\d{8,13}/)||[])[0]||'').replace(/^0/,'62');
 let d=document.createElement('div');
 d.style='position:fixed;inset:0;background:#fff;z-index:999999;padding:16px;overflow:auto;font-family:sans-serif';
