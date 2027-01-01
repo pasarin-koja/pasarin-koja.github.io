@@ -323,7 +323,7 @@ kartu.insertBefore(t,b);
 t.onclick=function(){
   let isi=prompt('Tulis begini: Ayam=40000, Beras=15000');
 if(!isi)return;
-let total=12000;
+let ongkir=window.pkOngkirOrder||12000;let total=ongkir;
 let tabel='🧾 *TABEL HARGA PASARIN KOJA*\n\n';
 isi.split(',').forEach(function(x){
 let p=x.split('=');
@@ -333,7 +333,7 @@ if(!harga)return;
 total+=harga;
 tabel+=p[0].trim()+' = Rp'+harga.toLocaleString('id-ID')+'\n';
 });
-tabel+='Ongkir = Rp12.000\n\n*TOTAL = Rp'+total.toLocaleString('id-ID')+'*';
+tabel+='Ongkir = Rp'+ongkir.toLocaleString('id-ID')+'\n\n*TOTAL = Rp'+total.toLocaleString('id-ID')+'*';
   tabel+='\n\nBayar QRIS: https://pasarin-koja.github.io/bayar.html?total='+total;
 let hp=(kartu.innerText.match(/08\d{8,13}/)||[])[0];
 if(hp)location.href='whatsapp://send?phone=62'+hp.slice(1)+'&text='+encodeURIComponent(tabel);
@@ -371,10 +371,10 @@ document.addEventListener('click',e=>{
  let kartu=b;while(kartu&&!(kartu.innerText||'').match(/08\d{8,13}/))kartu=kartu.parentElement;
  kartu=kartu||document.body;
  let hp=(kartu.innerText.match(/08\d{8,13}/)||[])[0]||'';
- let ongkir=12000,jarakTxt='jarak belum ketemu, ongkir dasar';
+let ongkir=window.pkOngkirOrder||12000,jarakTxt='jarak belum ketemu, ongkir dasar';
  let link=[...kartu.querySelectorAll('a')].map(a=>a.href).join(' ');
  let m=link.match(/(-?\d+\.\d+)[,%20]+(-?\d+\.\d+)/);
- if(m&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{
+ if(!window.pkOngkirOrder&&m&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{
    let R=6371,dLa=(m[1]-p.coords.latitude)*Math.PI/180,dLo=(m[2]-p.coords.longitude)*Math.PI/180;
    let a=Math.sin(dLa/2)**2+Math.cos(p.coords.latitude*Math.PI/180)*Math.cos(m[1]*Math.PI/180)*Math.sin(dLo/2)**2;
    let km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
