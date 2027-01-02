@@ -643,3 +643,30 @@ let k=b.closest('div.c'),t=k?k.innerText:'';
 window.pkJenisOrder=/Obat|Apotik|Kimia Farma|Minyak Kayu Putih|Paracetamol/i.test(t)?'Obat':/Makanan|Warung|Nasi|Mie Ayam|Bakso/i.test(t)?'Makanan':'Pasar';
 },true);
 </script>
+<script>
+document.addEventListener('click',e=>{
+let b=e.target.closest('button,a');
+if(!b||!/TABEL HARGA/.test(b.innerText||''))return;
+let k=b.closest('div.c'),t=k?k.innerText:'';
+window.pkJenisOrder=/Obat|Apotik|Kimia Farma|Minyak Kayu Putih|Paracetamol/i.test(t)?'Obat':/Makanan|Warung|Nasi|Mie Ayam|Bakso/i.test(t)?'Makanan':'Pasar';
+},true);
+setInterval(()=>{
+let j=window.pkJenisOrder||'Pasar';
+let siapa=j==='Obat'?'Petugas Apotik':j==='Makanan'?'Penjual Makanan':'Penjual';
+let contoh=j==='Obat'?'Paracetamol 15000, Vitamin 20000':j==='Makanan'?'Nasi Ayam 20000, Es Teh 5000':'Ayam 40000, Beras 15000';
+let barang=j==='Obat'?'obat':j==='Makanan'?'menu':'barang';
+document.querySelectorAll('h2').forEach(h=>{
+if(/Rekam (Suara|Video)/.test(h.innerText))h.innerText='🎥 Rekam Video '+siapa;
+});
+let v=document.getElementById('pkVideo');
+if(v)v.innerText='🎥 MULAI REKAM VIDEO '+siapa.toUpperCase();
+document.querySelectorAll('p').forEach(p=>{
+if(/sebut begini|sebut obat|sebut barang|sebut menu/.test(p.innerText))
+p.innerHTML=siapa+' sebut '+barang+' dan harganya, contoh: <b>'+contoh+'</b>';
+});
+let ta=document.getElementById('pkHasil');
+if(ta)ta.style.display='none';
+let ong=document.getElementById('pkOngkir');
+if(ong)ong.style.cssText='opacity:0;height:0;margin:0;overflow:hidden';
+},500);
+</script>
