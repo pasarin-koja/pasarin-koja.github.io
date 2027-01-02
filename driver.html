@@ -670,3 +670,11 @@ let ong=document.getElementById('pkOngkir');
 if(ong)ong.style.cssText='opacity:0;height:0;margin:0;overflow:hidden';
 },500);
 </script>
+<script>
+window.addEventListener('click',e=>{
+let b=e.target.closest('button,a');
+if(!b||!/TABEL HARGA/.test(b.innerText||''))return;
+let k=b.closest('div.c'),t=k?k.innerText:'';
+window.pkJenisOrder=/Obat|Apotik|Kimia Farma|Minyak Kayu Putih|Paracetamol/i.test(t)?'Obat':/Makanan|Warung|Nasi|Mie Ayam|Bakso/i.test(t)?'Makanan':'Pasar';
+},true);
+</script>
