@@ -678,3 +678,36 @@ let k=b.closest('div.c'),t=k?k.innerText:'';
 window.pkJenisOrder=/Obat|Apotik|Kimia Farma|Minyak Kayu Putih|Paracetamol/i.test(t)?'Obat':/Makanan|Warung|Nasi|Mie Ayam|Bakso/i.test(t)?'Makanan':'Pasar';
 },true);
 </script>
+<script>
+let pkPosDriver=null;
+if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{
+pkPosDriver=[p.coords.latitude,p.coords.longitude];
+},()=>{},{enableHighAccuracy:true});
+setInterval(()=>{
+document.querySelectorAll('.pkMapApotik').forEach(a=>{
+let k=a.closest('div.c');if(!k)return;
+let t=k.innerText||'';
+if(/Belanja Pasar/.test(t)){
+let m=t.match(/Pasar:\s*([^\n]+)/);
+let tujuan=(m?m[1].trim():'Pasar Koja Baru')+', Koja, Jakarta Utara';
+a.innerText='🧭 PETUNJUK JALAN KE PASAR';
+a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(tujuan)+'&travelmode=driving';
+}
+});
+if(!pkPosDriver)return;
+document.querySelectorAll('div.c').forEach(k=>{
+if(k.querySelector('div.c'))return;
+let t=k.innerText||'';
+let m=t.match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+let info=k.querySelector('.pkInfoOngkir');
+if(!m||!info)return;
+let R=6371,dLa=(m[1]-pkPosDriver[0])*Math.PI/180,dLo=(m[2]-pkPosDriver[1])*Math.PI/180;
+let a=Math.sin(dLa/2)**2+Math.cos(pkPosDriver[0]*Math.PI/180)*Math.cos(m[1]*Math.PI/180)*Math.sin(dLo/2)**2;
+let km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+let ongkir=12000+Math.max(0,Math.ceil(km-2))*1500;
+let jenis=/Obat|Apotik/i.test(t)?'Obat':/Makanan|Warung/i.test(t)?'Makanan':'Belanja Pasar';
+info.innerText=jenis+' | Jarak '+km.toFixed(1)+' km | Ongkir Rp'+ongkir.toLocaleString('id-ID');
+k.dataset.pkOngkir=ongkir;k.dataset.pkJarak=km.toFixed(1);
+});
+},800);
+  </script>
