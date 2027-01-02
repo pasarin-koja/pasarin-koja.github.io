@@ -636,8 +636,10 @@ a.innerText='🧭 KE APOTIK: '+tujuan;
 },800);
 </script>
 <script>
-setInterval(()=>{
-let p=document.getElementById('pkOngkir');
-if(p)p.style.cssText='opacity:0;height:0;margin:0;overflow:hidden';
-},500);
+document.addEventListener('click',e=>{
+let b=e.target.closest('button,a');
+if(!b||!/TABEL HARGA/.test(b.innerText||''))return;
+let k=b.closest('div.c'),t=k?k.innerText:'';
+window.pkJenisOrder=/Obat|Apotik|Kimia Farma|Minyak Kayu Putih|Paracetamol/i.test(t)?'Obat':/Makanan|Warung|Nasi|Mie Ayam|Bakso/i.test(t)?'Makanan':'Pasar';
+},true);
 </script>
