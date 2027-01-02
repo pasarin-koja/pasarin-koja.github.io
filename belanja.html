@@ -94,3 +94,17 @@ l.onclick=function(){l.innerText='Mencari lokasi...';navigator.geolocation.getCu
 let f=window.fetch.bind(window);window.fetch=function(u,o){if(String(u).includes('/orders.json')&&o&&o.body){try{let d=JSON.parse(o.body);d.lat=window.pkLat||null;d.lng=window.pkLng||null;d.jarak=window.pkJarak||null;d.ongkir=window.pkOngkir||12000;o.body=JSON.stringify(d);}catch(e){}}return f(u,o);};
 })();
 </script>
+<script>
+let pkDaftarPasar=['Pasar Koja Baru','Pasar Rawa Badak','Pasar Walang Baru','Pasar Lontar','Pasar Maja','Pasar Waru','Pasar Sindang'];
+setInterval(()=>{
+document.querySelectorAll('select').forEach(s=>{
+let isi=s.innerText||'';
+if(!/Koja|Pasar/i.test(isi))return;
+if(s.dataset.pkPasar)return;
+let lama=s.value;
+s.innerHTML=pkDaftarPasar.map(p=>'<option value="'+p+'">'+p+'</option>').join('');
+if(pkDaftarPasar.includes(lama))s.value=lama;
+s.dataset.pkPasar=1;
+});
+},500);
+</script>
