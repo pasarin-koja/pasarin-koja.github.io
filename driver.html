@@ -802,3 +802,16 @@ a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(
 });
 },500);
 </script>
+<script>
+setInterval(()=>{
+document.querySelectorAll('a[href*="google.com/maps"]').forEach(a=>{
+let k=a.closest('div.c');if(!k)return;
+if(/APOTIK|PASAR/i.test(a.innerText))return;
+let t=k.innerText||'';
+let m=t.match(/(?:Alamat|Antar ke|Tujuan|Pelanggan|Customer)\s*:\s*([^\n]+)/i);
+if(!m)return;
+let alamat=m[1].split(/Status:/i)[0].trim();
+a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(alamat)+'&travelmode=driving';
+});
+},500);
+</script>
