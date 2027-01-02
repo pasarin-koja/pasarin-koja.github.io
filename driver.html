@@ -789,3 +789,16 @@ a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(
 });
 },500);
 </script>
+<script>
+setInterval(()=>{
+document.querySelectorAll('.pkMapApotik').forEach(a=>{
+let k=a.closest('div.c');if(!k)return;
+let t=k.innerText||'';
+if(/Belanja Pasar/.test(t))return;
+let m=t.match(/\|\s*([^\n]+)/);
+let area=m?m[1].split(/Status:/i)[0].trim():'Koja Jakarta Utara';
+a.innerText='🧭 PETUNJUK JALAN KE APOTIK';
+a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent('Apotek, '+area)+'&travelmode=driving';
+});
+},500);
+</script>
