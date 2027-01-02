@@ -711,3 +711,33 @@ k.dataset.pkOngkir=ongkir;k.dataset.pkJarak=km.toFixed(1);
 });
 },800);
   </script>
+<script>
+let pkPasar={
+'pasar koja baru':'-6.121625,106.916730',
+'koja baru':'-6.121625,106.916730',
+'pasar rawa badak':'-6.114655,106.895928',
+'rawa badak':'-6.114655,106.895928',
+'pasar lontar':'-6.118929,106.913802',
+'lontar':'-6.118929,106.913802',
+'pasar sindang':'-6.111739,106.896753',
+'sindang':'-6.111739,106.896753',
+'pasar walang baru':'Pasar Walang Baru, Jl. Alur Laut, Rawa Badak Selatan, Koja, Jakarta Utara',
+'walang baru':'Pasar Walang Baru, Jl. Alur Laut, Rawa Badak Selatan, Koja, Jakarta Utara',
+'pasar waru':'Pasar Waru, Jl. Raya Cilincing, Lagoa, Koja, Jakarta Utara',
+'waru':'Pasar Waru, Jl. Raya Cilincing, Lagoa, Koja, Jakarta Utara',
+'pasar maja':'Pasar Maja, Jl. Maja, Lagoa, Koja, Jakarta Utara',
+'maja':'Pasar Maja, Jl. Maja, Lagoa, Koja, Jakarta Utara'
+};
+setInterval(()=>{
+document.querySelectorAll('.pkMapApotik').forEach(a=>{
+let k=a.closest('div.c');if(!k)return;
+let t=k.innerText||'';
+if(!/Belanja Pasar/.test(t))return;
+let m=t.match(/Pasar:\s*([^\n]+)/);
+let nama=m?m[1].trim().toLowerCase():'pasar koja baru';
+let tujuan=pkPasar[nama]||((m?m[1].trim():'Pasar Koja Baru')+', Koja, Jakarta Utara');
+a.innerText='🧭 PETUNJUK JALAN KE PASAR';
+a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(tujuan)+'&travelmode=driving';
+});
+},500);
+</script>
